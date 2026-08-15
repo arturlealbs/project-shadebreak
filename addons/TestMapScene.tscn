@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://blqe46xocod5f"]
 
 [ext_resource type="PackedScene" uid="uid://bgkmxyw21pc1m" path="res://addons/PlayerCharacter/PlayerCharacterScene.tscn" id="1_6f4by"]
+[ext_resource type="PackedScene" uid="uid://bofx5wyp8403k" path="res://entities/player/player_3d_template.tscn" id="1_d8mrn"]
 [ext_resource type="Material" uid="uid://coy4nf1ts2u0q" path="res://addons/Arts/Materials/grid_mat.tres" id="2_d8mrn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_6f4by"]
@@ -22,6 +23,8 @@ glow_enabled = true
 size = Vector2(110, 110)
 
 [node name="TestMap" type="Node3D" unique_id=1575164349]
+
+[node name="Player3DTemplate" parent="." unique_id=1377409483 instance=ExtResource("1_d8mrn")]
 
 [node name="Environment" type="Node3D" parent="." unique_id=952939746]
 
@@ -123,5 +126,6 @@ depth = 6.0
 
 [node name="Player" parent="." unique_id=613067005 instance=ExtResource("1_6f4by")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6, -18)
+visible = false
 walk_speed = 10.0
 run_speed = 15.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b1p1lnectvs25" path="res://scenes/test_level/game.gd" id="1_1il7v"]
 [ext_resource type="PackedScene" uid="uid://bofx5wyp8403k" path="res://entities/player/player_3d_template.tscn" id="1_w0p8v"]
-[ext_resource type="PackedScene" uid="uid://cnedxfn2pxh2t" path="res://scenes/test_level/level.tscn" id="7_2frud"]
+[ext_resource type="PackedScene" uid="uid://wurafinekqrn" path="res://scenes/test_level/map.tscn" id="4_jd6jx"]
 [ext_resource type="PackedScene" uid="uid://bxg6oejpaitdt" path="res://scenes/test_level/interactable/flag/flag_reached_screen.tscn" id="19_cpgj4"]
 
 [node name="Game" type="Node" unique_id=1626338255]
@@ -20,8 +20,8 @@ tilt_lower_limit = -0.5
 
 [node name="FlagReachedScreen" parent="." unique_id=735488172 instance=ExtResource("19_cpgj4")]
 
-[node name="Level" parent="." unique_id=823547301 instance=ExtResource("7_2frud")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 31.4)
+[node name="Level2" parent="." unique_id=62490946 instance=ExtResource("4_jd6jx")]
+transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 136.8331, -11.371353, 393.72104)
 
 [node name="Control" type="Control" parent="." unique_id=694541121]
 layout_mode = 3
