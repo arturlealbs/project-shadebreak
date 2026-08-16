@@ -88,6 +88,7 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 
 [node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1235217728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3844, -9.5, -45.96045)
+visible = false
 material_override = ExtResource("10_xpwr0")
 use_collision = true
 size = Vector3(58.7688, 19, 51.9209)

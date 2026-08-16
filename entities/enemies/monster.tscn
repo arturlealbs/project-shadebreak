@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://deh7vjfr3qjws"]
+
+[ext_resource type="Script" path="res://entities/enemies/monster.gd" id="1_monst"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_monst"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_monst"]
+albedo_color = Color(0.5, 0, 0.5, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_monst"]
+
+[node name="Monster" type="CharacterBody3D" groups=["monster"]]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_monst")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_monst")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material_override = SubResource("StandardMaterial3D_monst")
+mesh = SubResource("CapsuleMesh_monst")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

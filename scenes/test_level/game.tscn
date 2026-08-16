@@ -21,7 +21,7 @@ tilt_lower_limit = -0.5
 [node name="FlagReachedScreen" parent="." unique_id=735488172 instance=ExtResource("19_cpgj4")]
 
 [node name="Level2" parent="." unique_id=62490946 instance=ExtResource("4_jd6jx")]
-transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 136.8331, -11.371353, 393.72104)
+transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 137.76439, -11.371368, 395.37393)
 
 [node name="Control" type="Control" parent="." unique_id=694541121]
 layout_mode = 3

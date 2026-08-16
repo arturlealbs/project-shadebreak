@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cb3spawner123"]
+
+[ext_resource type="Script" path="res://entities/enemies/spawner.gd" id="1_spwn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spwn"]
+size = Vector3(2, 4, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spwn"]
+albedo_color = Color(0.2, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spwn"]
+size = Vector3(2, 4, 2)
+
+[node name="Spawner" type="StaticBody3D" groups=["spawner"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_spwn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_spwn")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+material_override = SubResource("StandardMaterial3D_spwn")
+mesh = SubResource("BoxMesh_spwn")

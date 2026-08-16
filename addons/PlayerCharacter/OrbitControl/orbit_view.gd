@@ -18,6 +18,8 @@ var zoom_val : float = 8.0
 var cam_aimed : bool = false #if true, cam goes into "aim/shooter mode", above the play char shoulder
 @export var aim_cam_pos : Vector3
 var aim_cam_pos_side : bool = true #false = left, true = right
+@export var aim_lerp_speed : float = 10.0
+var current_cam_pos : Vector3
 
 @export_group("Keybinding variables")
 @export var mouse_mode_action : String = ""
@@ -34,6 +36,7 @@ func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.set_use_accumulated_input(false)
 	set_active(active)
+	current_cam_pos = Vector3(0.0, 0.0, zoom_val)
 	
 func set_active(state : bool):
 	#enable/disable play char camera
@@ -52,10 +55,6 @@ func _input(event):
 	#if mouse cursor is free, can't rotate cam
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return
 	
-	#change cam mode (default, aim)
-	if event.is_action_pressed("aim_cam"):
-		cam_aimed = !cam_aimed
-		
 	#change cam side when aimed (over left shoulder, or over right shoulder)
 	if event.is_action_pressed("aim_cam_side"):
 		aim_cam_pos_side = !aim_cam_pos_side
@@ -70,9 +69,15 @@ func _process(delta):
 	#get pan direction
 	var joy_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	
+	cam_aimed = Input.is_action_pressed("left_click") or Input.is_action_pressed("right_click")
+	
 	#position the cam according to her mode (default, aim (with left or right side))
-	if !cam_aimed: cam.position = Vector3(0.0, 0.0, zoom_val)
-	else: cam.position = Vector3(aim_cam_pos.x if aim_cam_pos_side else -aim_cam_pos.x, aim_cam_pos.y, zoom_val)
+	var target_cam_pos : Vector3
+	if !cam_aimed: target_cam_pos = Vector3(0.0, 0.0, zoom_val)
+	else: target_cam_pos = Vector3(aim_cam_pos.x if aim_cam_pos_side else -aim_cam_pos.x, aim_cam_pos.y, zoom_val)
+	
+	current_cam_pos = current_cam_pos.lerp(target_cam_pos, aim_lerp_speed * delta)
+	cam.position = current_cam_pos
 	
 	#rotate cam
 	rotate_from_vector(joy_dir * Vector2(1.0, 0.5) * pan_rotation_val * delta)

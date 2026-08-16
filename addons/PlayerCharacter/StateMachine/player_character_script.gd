@@ -64,6 +64,17 @@ var coyote_jump_on : bool = false
 @export var ragdoll_on_floor_only : bool = false
 @export var follow_cam_pos_when_aimed : bool = false
 
+@export_group("Insolation & Lives")
+@export var max_lives : int = 3
+@export var max_insolation : float = 100.0
+@export var insolation_increase_rate : float = 20.0
+@export var insolation_decrease_rate : float = 40.0
+
+var current_lives : int
+var current_score : int = 0
+var current_insolation : float = 0.0
+var directional_light : DirectionalLight3D = null
+
 #references variables
 @onready var visual_root = %VisualRoot
 @onready var godot_plush_skin = %GodotPlushSkin
@@ -76,6 +87,9 @@ var coyote_jump_on : bool = false
 @onready var wave_audio = %WaveAudio
 @onready var collision_shape_3d = %CollisionShape3D
 @onready var floor_check : RayCast3D = %FloorRaycast
+@onready var sun_shape_cast = $Raycasts/SunShapeCast
+@onready var game_hud = $GameHUD
+@onready var weapon_system = $WeaponSystem
 
 #particles variables
 @onready var movement_dust = %MovementDust
@@ -98,13 +112,86 @@ func _ready():
 		foot_step_audio.play()
 		)
 		
+	# Setup Insolation and HUD
+	current_lives = max_lives
+	game_hud.update_lives(current_lives)
+	game_hud.update_insolation(current_insolation, max_insolation)
+	if game_hud.has_method("update_score"): game_hud.update_score(current_score)
+	weapon_system.ammo_changed.connect(game_hud.update_ammo)
+	_find_sun()
+	_setup_raycast_exceptions()
+
+func _setup_raycast_exceptions():
+	sun_shape_cast.collision_mask = 0xFFFFFFFF # Check ALL layers
+	
+	var rids = []
+	_get_all_collision_rids(self, rids)
+	for rid in rids:
+		sun_shape_cast.add_exception_rid(rid)
+
+func _get_all_collision_rids(node: Node, rids: Array):
+	if node is CollisionObject3D:
+		rids.append(node.get_rid())
+	for child in node.get_children():
+		_get_all_collision_rids(child, rids)
+
+func _find_sun():
+	var root = get_tree().current_scene
+	if root:
+		directional_light = _find_directional_light(root)
+
+func _find_directional_light(node: Node) -> DirectionalLight3D:
+	if node is DirectionalLight3D:
+		return node
+	for child in node.get_children():
+		var result = _find_directional_light(child)
+		if result: return result
+	return null
+		
 func _process(delta: float):
 	modify_model_orientation(delta)
 	
 	display_properties()
+
+func _handle_insolation(delta: float):
+	if directional_light:
+		# Align shapecast with the sun
+		var sun_dir = directional_light.global_transform.basis.z.normalized()
+		sun_shape_cast.target_position = sun_shape_cast.to_local(sun_shape_cast.global_position + sun_dir * 100.0)
 	
-func _physics_process(_delta : float):
+	# Check for sun exposure
+	# force_shapecast_update can be used if we change target_position and need immediate results, 
+	# but since it's in physics_process, the engine will update it correctly.
+	var in_sun = !sun_shape_cast.is_colliding()
+	
+	if in_sun:
+		current_insolation += insolation_increase_rate * delta
+		if current_insolation >= max_insolation:
+			_lose_life()
+	else:
+		current_insolation -= insolation_decrease_rate * delta
+		if current_insolation < 0.0:
+			current_insolation = 0.0
+			
+	game_hud.update_insolation(current_insolation, max_insolation)
+
+func _lose_life():
+	current_lives -= 1
+	current_insolation = 0.0
+	game_hud.update_lives(current_lives)
+	if current_lives <= 0:
+		print("GAME OVER")
+		get_tree().reload_current_scene()
+	game_hud.update_insolation(current_insolation, max_insolation)
+
+func add_score(amount: int):
+	current_score += amount
+	if game_hud.has_method("update_score"):
+		game_hud.update_score(current_score)
+	
+func _physics_process(delta : float):
 	modify_physics_properties()
+	_handle_insolation(delta)
 	
 	move_and_slide()
 	
