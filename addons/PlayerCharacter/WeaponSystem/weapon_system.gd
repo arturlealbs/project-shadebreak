@@ -37,6 +37,8 @@ signal ammo_changed(ammo_type: int)
 
 # Visuals
 var water_particles : GPUParticles3D
+var water_spray_particles : GPUParticles3D
+var water_splash_particles : GPUParticles3D
 var laser_mesh : MeshInstance3D
 
 var _player_rids: Array[RID] = []
@@ -72,28 +74,105 @@ func _setup_visuals():
 	laser_mesh.visible = false
 	add_child(laser_mesh)
 
-	# Water particles
+	# Curves compartilhadas para transição suave de tamanho e fade de transparência
+	var scale_curve = Curve.new()
+	scale_curve.add_point(Vector2(0.0, 0.6))
+	scale_curve.add_point(Vector2(0.2, 1.1))
+	scale_curve.add_point(Vector2(0.7, 1.0))
+	scale_curve.add_point(Vector2(1.0, 0.3))
+	var scale_texture = CurveTexture.new()
+	scale_texture.curve = scale_curve
+
+	var alpha_curve = Curve.new()
+	alpha_curve.add_point(Vector2(0.0, 0.0))
+	alpha_curve.add_point(Vector2(0.08, 1.0))
+	alpha_curve.add_point(Vector2(0.8, 0.95))
+	alpha_curve.add_point(Vector2(1.0, 0.0))
+	var alpha_texture = CurveTexture.new()
+	alpha_texture.curve = alpha_curve
+
+	# Material translúcido e brilhante de água
+	var water_mat = StandardMaterial3D.new()
+	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_mat.albedo_color = Color(0.25, 0.75, 1.0, 0.85)
+	water_mat.roughness = 0.05
+	water_mat.metallic = 0.1
+	water_mat.emission_enabled = true
+	water_mat.emission = Color(0.06, 0.22, 0.4)
+
+	# Mesh da gota
+	var wmesh = SphereMesh.new()
+	wmesh.radius = 0.12
+	wmesh.height = 0.24
+	wmesh.radial_segments = 8
+	wmesh.rings = 4
+	wmesh.material = water_mat
+
+	# 1. Jato Principal de Água (Main Jet Stream)
 	water_particles = GPUParticles3D.new()
 	var pmat = ParticleProcessMaterial.new()
 	pmat.direction = Vector3(0, 0, -1)
-	pmat.spread = 0.0
-	pmat.initial_velocity_min = water_speed
-	pmat.initial_velocity_max = water_speed
+	pmat.spread = 1.2
+	pmat.initial_velocity_min = water_speed * 0.96
+	pmat.initial_velocity_max = water_speed * 1.04
 	pmat.gravity = Vector3(0, -water_gravity, 0)
+	pmat.scale_curve = scale_texture
+	pmat.alpha_curve = alpha_texture
 	water_particles.process_material = pmat
-	water_particles.amount = 50
-	
-	var wmesh = SphereMesh.new()
-	wmesh.radius = 0.1
-	wmesh.height = 0.2
-	var wmat = StandardMaterial3D.new()
-	wmat.albedo_color = Color(0, 0.5, 1)
-	wmesh.material = wmat
+	water_particles.amount = 160
 	water_particles.draw_pass_1 = wmesh
 	water_particles.emitting = false
-	water_particles.local_coords = false # Faz a água se comportar como uma mangueira real (desconectada do movimento da arma após disparada)
+	water_particles.local_coords = false
 	water_particles.lifetime = water_range / water_speed
 	add_child(water_particles)
+
+	# 2. Névoa / Gotículas de Spray ao redor do jato
+	var spray_mat = StandardMaterial3D.new()
+	spray_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spray_mat.albedo_color = Color(0.65, 0.9, 1.0, 0.45)
+	spray_mat.roughness = 0.2
+	
+	var smesh = SphereMesh.new()
+	smesh.radius = 0.06
+	smesh.height = 0.12
+	smesh.radial_segments = 6
+	smesh.rings = 3
+	smesh.material = spray_mat
+
+	water_spray_particles = GPUParticles3D.new()
+	var spmat = ParticleProcessMaterial.new()
+	spmat.direction = Vector3(0, 0, -1)
+	spmat.spread = 4.5
+	spmat.initial_velocity_min = water_speed * 0.88
+	spmat.initial_velocity_max = water_speed * 1.02
+	spmat.gravity = Vector3(0, -water_gravity, 0)
+	spmat.scale_curve = scale_texture
+	spmat.alpha_curve = alpha_texture
+	water_spray_particles.process_material = spmat
+	water_spray_particles.amount = 70
+	water_spray_particles.draw_pass_1 = smesh
+	water_spray_particles.emitting = false
+	water_spray_particles.local_coords = false
+	water_spray_particles.lifetime = (water_range / water_speed) * 0.85
+	add_child(water_spray_particles)
+
+	# 3. Partículas de Respingo no Impacto (Splash on Hit)
+	water_splash_particles = GPUParticles3D.new()
+	var splash_pmat = ParticleProcessMaterial.new()
+	splash_pmat.direction = Vector3(0, 1, 0)
+	splash_pmat.spread = 65.0
+	splash_pmat.initial_velocity_min = 2.5
+	splash_pmat.initial_velocity_max = 6.0
+	splash_pmat.gravity = Vector3(0, -12.0, 0)
+	splash_pmat.scale_curve = scale_texture
+	splash_pmat.alpha_curve = alpha_texture
+	water_splash_particles.process_material = splash_pmat
+	water_splash_particles.amount = 40
+	water_splash_particles.lifetime = 0.35
+	water_splash_particles.draw_pass_1 = smesh
+	water_splash_particles.emitting = false
+	water_splash_particles.local_coords = false
+	add_child(water_splash_particles)
 
 func _input(event):
 	if event.is_action_pressed("change_ammo"):
@@ -120,6 +199,8 @@ func _physics_process(delta):
 		_fire_water(delta)
 	else:
 		water_particles.emitting = false
+		water_spray_particles.emitting = false
+		water_splash_particles.emitting = false
 
 func _get_aim_target() -> Vector3:
 	var space_state = get_world_3d().direct_space_state
@@ -180,11 +261,17 @@ func _fire_water(delta):
 	
 	var force_dir = (dir + Vector3.UP * (upward_force_water / water_speed)).normalized()
 	
+	# Ativa o jato principal e o spray fino
 	water_particles.emitting = true
 	water_particles.global_position = start_pos
+	
+	water_spray_particles.emitting = true
+	water_spray_particles.global_position = start_pos
+	
 	if force_dir.length_squared() > 0.001:
 		var look_target = start_pos + force_dir * water_range
 		water_particles.look_at(look_target, Vector3.UP)
+		water_spray_particles.look_at(look_target, Vector3.UP)
 	
 	# Calcula a colisão ao longo da mesma curva parabólica das partículas
 	var space_state = get_world_3d().direct_space_state
@@ -193,6 +280,7 @@ func _fire_water(delta):
 	var total_time = water_range / water_speed
 	var dt = total_time / float(water_segments)
 	
+	var hit_anything = false
 	var prev_pos = start_pos
 	for i in range(1, water_segments + 1):
 		var t = i * dt
@@ -206,7 +294,14 @@ func _fire_water(delta):
 		if result and result.collider:
 			if result.collider.has_method("receive_water"):
 				result.collider.receive_water(water_points_per_second * delta)
-			# Interrompe o raio ao colidir com o primeiro objeto no caminho
+			
+			# Emite o respingo de impacto na superfície atingida
+			water_splash_particles.global_position = result.position
+			water_splash_particles.emitting = true
+			hit_anything = true
 			break
 		
 		prev_pos = next_pos
+	
+	if not hit_anything:
+		water_splash_particles.emitting = false
