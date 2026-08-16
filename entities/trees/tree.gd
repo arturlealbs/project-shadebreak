@@ -12,6 +12,12 @@ extends StaticBody3D
 @onready var mesh_sappling = $sappling
 @onready var mesh_tree = $tree
 
+@onready var col_seed = $CollisionSeed
+@onready var col_bud = $CollisionBud
+@onready var col_sappling = $CollisionSappling
+@onready var col_tree_trunk = $CollisionTreeTrunk
+@onready var col_tree_canopy = $CollisionTreeCanopy
+
 var current_level : int = 1
 
 func _ready():
@@ -40,3 +46,10 @@ func update_visuals():
 	mesh_bud.visible = (current_level == 2)
 	mesh_sappling.visible = (current_level == 3)
 	mesh_tree.visible = (current_level == 4)
+	
+	col_seed.set_deferred("disabled", current_level != 1)
+	col_bud.set_deferred("disabled", current_level != 2)
+	col_sappling.set_deferred("disabled", current_level != 3)
+	col_tree_trunk.set_deferred("disabled", current_level != 4)
+	col_tree_canopy.set_deferred("disabled", current_level != 4)
+	print("esto no nivel: ", current_level)

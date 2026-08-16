@@ -26,6 +26,11 @@ signal ammo_changed(ammo_type: int)
 @export var upward_force_seed : float = 2.0
 @export var upward_force_water : float = 0.5
 
+@export_group("Water Physics")
+@export var water_speed : float = 40.0
+@export var water_gravity : float = 9.8
+@export var water_segments : int = 10
+
 @onready var orbit_view = $"../OrbitView"
 @onready var camera = orbit_view.get_node("%Camera3D")
 @onready var visual_root = %VisualRoot
@@ -72,9 +77,9 @@ func _setup_visuals():
 	var pmat = ParticleProcessMaterial.new()
 	pmat.direction = Vector3(0, 0, -1)
 	pmat.spread = 0.0
-	pmat.initial_velocity_min = 40.0
-	pmat.initial_velocity_max = 40.0
-	pmat.gravity = Vector3(0, -9.8, 0) # Gravidade restaurada
+	pmat.initial_velocity_min = water_speed
+	pmat.initial_velocity_max = water_speed
+	pmat.gravity = Vector3(0, -water_gravity, 0)
 	water_particles.process_material = pmat
 	water_particles.amount = 50
 	
@@ -87,7 +92,7 @@ func _setup_visuals():
 	water_particles.draw_pass_1 = wmesh
 	water_particles.emitting = false
 	water_particles.local_coords = false # Faz a água se comportar como uma mangueira real (desconectada do movimento da arma após disparada)
-	water_particles.lifetime = water_range / 40.0 # Ajustado para velocidade = 40
+	water_particles.lifetime = water_range / water_speed
 	add_child(water_particles)
 
 func _input(event):
@@ -173,18 +178,35 @@ func _fire_water(delta):
 	var target = _get_aim_target()
 	var dir = (target - start_pos).normalized()
 	
+	var force_dir = (dir + Vector3.UP * (upward_force_water / water_speed)).normalized()
+	
 	water_particles.emitting = true
 	water_particles.global_position = start_pos
-	if dir.length_squared() > 0.001:
-		var water_speed = 40.0
-		var force_dir = (dir + Vector3.UP * (upward_force_water / water_speed)).normalized()
+	if force_dir.length_squared() > 0.001:
 		var look_target = start_pos + force_dir * water_range
 		water_particles.look_at(look_target, Vector3.UP)
 	
+	# Calcula a colisão ao longo da mesma curva parabólica das partículas
 	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(start_pos, start_pos + dir * water_range)
-	query.exclude = _player_rids
-	var result = space_state.intersect_ray(query)
-	if result and result.collider:
-		if result.collider.has_method("receive_water"):
-			result.collider.receive_water(water_points_per_second * delta)
+	var v0 = force_dir * water_speed
+	var gravity_vec = Vector3(0, -water_gravity, 0)
+	var total_time = water_range / water_speed
+	var dt = total_time / float(water_segments)
+	
+	var prev_pos = start_pos
+	for i in range(1, water_segments + 1):
+		var t = i * dt
+		# Equação do movimento balístico: P(t) = P0 + v0*t + 0.5*g*t^2
+		var next_pos = start_pos + v0 * t + 0.5 * gravity_vec * (t * t)
+		
+		var query = PhysicsRayQueryParameters3D.create(prev_pos, next_pos)
+		query.exclude = _player_rids
+		var result = space_state.intersect_ray(query)
+		
+		if result and result.collider:
+			if result.collider.has_method("receive_water"):
+				result.collider.receive_water(water_points_per_second * delta)
+			# Interrompe o raio ao colidir com o primeiro objeto no caminho
+			break
+		
+		prev_pos = next_pos

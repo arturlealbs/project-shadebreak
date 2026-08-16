@@ -6,19 +6,28 @@
 [ext_resource type="PackedScene" uid="uid://cnip1geiydy71" path="res://entities/trees/models/sappling.glb" id="4_g4xcv"]
 [ext_resource type="PackedScene" uid="uid://dntyoabolxr5s" path="res://entities/trees/models/tree.glb" id="5_l0ska"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_tree"]
-height = 2.569336
-radius = 0.47851563
+[sub_resource type="SphereShape3D" id="SphereShape3D_ip7qi"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_x7j46"]
+radius = 0.7987538
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g4xcv"]
+height = 2.861084
+radius = 1.1650391
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_l0ska"]
+height = 6.186096
+radius = 2.041504
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1if71"]
+radius = 7.9777203
 
 [node name="Tree" type="StaticBody3D" unique_id=919883258]
+collision_layer = 3
 script = ExtResource("1_script")
 level_2_threshold = 2.0
 level_3_threshold = 10.0
 level_4_threshold = 20.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1697812840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.284668, 0)
-shape = SubResource("CylinderShape3D_tree")
 
 [node name="seed" parent="." unique_id=1263211802 instance=ExtResource("2_ip7qi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.856)
@@ -34,3 +43,25 @@ visible = false
 [node name="tree" parent="." unique_id=2063029707 instance=ExtResource("5_l0ska")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, -0.5, 13.82)
 visible = false
+
+[node name="CollisionSeed" type="CollisionShape3D" parent="." unique_id=1042129991]
+shape = SubResource("SphereShape3D_ip7qi")
+
+[node name="CollisionBud" type="CollisionShape3D" parent="." unique_id=876895927]
+visible = false
+shape = SubResource("SphereShape3D_x7j46")
+
+[node name="CollisionSappling" type="CollisionShape3D" parent="." unique_id=1502888289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95617676, 0)
+visible = false
+shape = SubResource("CylinderShape3D_g4xcv")
+
+[node name="CollisionTreeTrunk" type="CollisionShape3D" parent="." unique_id=1401458878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.646881, 0)
+visible = false
+shape = SubResource("CylinderShape3D_l0ska")
+
+[node name="CollisionTreeCanopy" type="CollisionShape3D" parent="." unique_id=1618841782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.763042, 0)
+visible = false
+shape = SubResource("SphereShape3D_1if71")
