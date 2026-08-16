@@ -21,6 +21,7 @@ extends StaticBody3D
 var current_level : int = 1
 
 func _ready():
+	add_to_group("trees")
 	update_visuals()
 
 func receive_water(points: float):
