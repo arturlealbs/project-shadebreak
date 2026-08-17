@@ -18,7 +18,7 @@ radius = 1.6566682
 collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_monst")
-chase_distance = 30.0
+chase_distance = 50.0
 attack_range = 3.0
 attack_cooldown = 1.0
 
@@ -32,8 +32,6 @@ shape = SubResource("CapsuleShape3D_monst")
 
 [node name="AttackHitbox" type="Area3D" parent="." unique_id=1059673826]
 collision_layer = 4
-collision_mask = 1
-monitoring = true
 
 [node name="Shape1" type="CollisionShape3D" parent="AttackHitbox" unique_id=1929448882]
 transform = Transform3D(0.650973, 0.75634134, -0.0646685, 0, -0.085190915, -0.9963648, -0.7591009, 0.64860654, -0.055456977, -0.34508356, 1.04959, 1.8522533)
