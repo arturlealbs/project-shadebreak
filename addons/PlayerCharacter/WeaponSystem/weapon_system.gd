@@ -18,6 +18,7 @@ signal ammo_changed(ammo_type: int)
 
 @export_group("Ranges")
 @export var seed_launch_speed : float = 25.0 # Aumentado para dar mais velocidade
+@export var min_aim_distance : float = 4.0 # Distância mínima para ignorar objetos colados no player
 @export var max_aim_distance : float = 1000.0
 @export var water_range : float = 10.0
 @export var laser_range : float = 1000.0
@@ -205,15 +206,17 @@ func _physics_process(delta):
 		water_spray_particles.emitting = false
 		water_splash_particles.emitting = false
 
-func _get_aim_target(custom_distance: float = -1.0) -> Vector3:
-	
+func _get_aim_target(custom_distance: float = -1.0, min_dist: float = -1.0) -> Vector3:
 	var space_state = get_world_3d().direct_space_state
 	var center = get_viewport().get_visible_rect().size / 2.0
 	var ray_origin = camera.project_ray_origin(center)
 	var ray_dir = camera.project_ray_normal(center)
 	var ray_end = ray_origin + ray_dir * max_aim_distance
 	
-	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	var effective_min = min_dist if min_dist >= 0.0 else min_aim_distance
+	var ray_start = ray_origin + ray_dir * effective_min
+	
+	var query = PhysicsRayQueryParameters3D.create(ray_start, ray_end)
 	query.exclude = _player_rids
 	var result = space_state.intersect_ray(query)
 	
@@ -221,6 +224,7 @@ func _get_aim_target(custom_distance: float = -1.0) -> Vector3:
 		return result.position
 	
 	var default_dist = custom_distance if custom_distance > 0.0 else convergence_distance
+	default_dist = max(default_dist, effective_min)
 	return ray_origin + ray_dir * default_dist
 
 func _fire_seed():
@@ -285,10 +289,30 @@ func _fire_laser(delta):
 
 func _fire_water(delta):
 	var start_pos = visual_root.to_global(spawn_offset_water)
-	var target = _get_aim_target()
-	var dir = (target - start_pos).normalized()
+	var target = _get_aim_target(water_range, min_aim_distance)
 	
-	var force_dir = (dir + Vector3.UP * (upward_force_water / water_speed)).normalized()
+	# Vetor do ponto de saída até o alvo sob o crosshair
+	var delta_pos = target - start_pos
+	var dist = delta_pos.length()
+	if dist < min_aim_distance:
+		var center = get_viewport().get_visible_rect().size / 2.0
+		var ray_origin = camera.project_ray_origin(center)
+		var ray_dir = camera.project_ray_normal(center)
+		target = ray_origin + ray_dir * max(convergence_distance, min_aim_distance)
+		delta_pos = target - start_pos
+		dist = delta_pos.length()
+	
+	dist = clamp(dist, min_aim_distance, water_range)
+	
+	# Tempo de voo estimado baseado na velocidade da água
+	var time_of_flight = dist / water_speed
+	
+	# Equação Balística para atingir exatamente o ponto sob o crosshair:
+	# P(T) = P0 + v0*T + 0.5*g*T^2 = Target  =>  v0 = (Target - P0)/T - 0.5*g*T
+	var gravity_vec = Vector3(0, -water_gravity, 0)
+	var v0 = (delta_pos / time_of_flight) - (0.5 * gravity_vec * time_of_flight)
+	var initial_speed = v0.length()
+	var v0_dir = v0.normalized()
 	
 	# Ativa o jato principal e o spray fino
 	water_particles.emitting = true
@@ -297,16 +321,27 @@ func _fire_water(delta):
 	water_spray_particles.emitting = true
 	water_spray_particles.global_position = start_pos
 	
-	if force_dir.length_squared() > 0.001:
-		var look_target = start_pos + force_dir * water_range
-		water_particles.look_at(look_target, Vector3.UP)
-		water_spray_particles.look_at(look_target, Vector3.UP)
+	# Atualiza dinamicamente a velocidade e tempo de vida das partículas para a trajetória exata
+	var pmat = water_particles.process_material as ParticleProcessMaterial
+	if pmat:
+		pmat.initial_velocity_min = initial_speed * 0.97
+		pmat.initial_velocity_max = initial_speed * 1.03
+	water_particles.lifetime = max(0.1, time_of_flight * 1.1)
 	
-	# Calcula a colisão ao longo da mesma curva parabólica das partículas
+	var spmat = water_spray_particles.process_material as ParticleProcessMaterial
+	if spmat:
+		spmat.initial_velocity_min = initial_speed * 0.90
+		spmat.initial_velocity_max = initial_speed * 1.02
+	water_spray_particles.lifetime = max(0.1, time_of_flight * 0.95)
+	
+	if initial_speed > 0.001:
+		var up = Vector3.UP if abs(v0_dir.dot(Vector3.UP)) < 0.99 else Vector3.FORWARD
+		water_particles.look_at(start_pos + v0, up)
+		water_spray_particles.look_at(start_pos + v0, up)
+	
+	# Calcula a colisão ao longo da mesma curva parabólica exata
 	var space_state = get_world_3d().direct_space_state
-	var v0 = force_dir * water_speed
-	var gravity_vec = Vector3(0, -water_gravity, 0)
-	var total_time = water_range / water_speed
+	var total_time = time_of_flight * 1.15
 	var dt = total_time / float(water_segments)
 	
 	var hit_anything = false
