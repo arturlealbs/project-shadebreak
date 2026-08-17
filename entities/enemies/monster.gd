@@ -26,7 +26,9 @@ func _ready():
 		
 	# Conecta o sinal da Hitbox se você já tiver criado ela
 	if has_node("AttackHitbox"):
-		$AttackHitbox.body_entered.connect(_on_attack_hitbox_body_entered)
+		$AttackHitbox.monitoring = true
+		if not $AttackHitbox.body_entered.is_connected(_on_attack_hitbox_body_entered):
+			$AttackHitbox.body_entered.connect(_on_attack_hitbox_body_entered)
 		# Desliga todas as hitboxes (Shape1, Shape2, Shape3) logo ao iniciar
 		disable_hitbox()
 
@@ -127,20 +129,39 @@ func _set_state(new_state):
 			if anim_player: anim_player.play("Death", 0.1)
 
 func _perform_attack():
+	print("perfomou ataque")
 	var attacks = ["Attack_001", "Attack_002", "Attack_003"]
 	var chosen_attack = attacks[randi() % attacks.size()]
 	
+	var attack_index = 1
+	match chosen_attack:
+		"Attack_001": attack_index = 1
+		"Attack_002": attack_index = 2
+		"Attack_003": attack_index = 3
+	
 	if anim_player:
 		anim_player.play(chosen_attack, 0.2)
-	
-	# O dano automático foi removido.
-	# Agora o dano só vai acontecer se a animação chamar enable_hitbox() e a hitbox encostar no Player!
-	
-	if anim_player:
+		var anim_len = anim_player.current_animation_length
+		# Liga a hitbox na janela de impacto do ataque (aprox. no meio da animação)
+		var hit_delay = max(0.1, anim_len * 0.3)
+		var hit_duration = max(0.2, anim_len * 0.35)
+		
+		get_tree().create_timer(hit_delay).timeout.connect(func():
+			if current_state == State.ATTACK:
+				enable_hitbox(attack_index)
+		)
+		get_tree().create_timer(hit_delay + hit_duration).timeout.connect(func():
+			disable_hitbox()
+		)
+		
 		await anim_player.animation_finished
 	else:
-		await get_tree().create_timer(1.0).timeout
+		enable_hitbox(attack_index)
+		await get_tree().create_timer(0.4).timeout
+		disable_hitbox()
+		await get_tree().create_timer(0.6).timeout
 		
+	disable_hitbox()
 	_current_attack_cooldown = attack_cooldown
 		
 	if current_state == State.ATTACK:
@@ -172,13 +193,27 @@ func die():
 func enable_hitbox(attack_index: int = 1):
 	# Garante que tudo esteja desligado antes de ligar a certa
 	disable_hitbox()
+	print("ligou a hitbox")
 	
 	# Procura pelo formato específico (Shape1, Shape2, Shape3)
 	var shape_path = "AttackHitbox/Shape" + str(attack_index)
 	if has_node(shape_path):
 		get_node(shape_path).disabled = false
+		# Aguarda um frame físico para o Godot processar a sobreposição,
+		# depois verifica manualmente se o jogador já está dentro da hitbox.
+		# O sinal body_entered só dispara para corpos que ENTRAM na área —
+		# se o jogador já estava dentro, o sinal nunca dispararia!
+		get_tree().create_timer(0.05).timeout.connect(_check_hitbox_overlap, CONNECT_ONE_SHOT)
 	else:
 		print("Aviso: Hitbox ", shape_path, " não encontrada!")
+
+func _check_hitbox_overlap():
+	print("checou overlap")
+	
+	if not has_node("AttackHitbox"):
+		return
+	for body in $AttackHitbox.get_overlapping_bodies():
+		_on_attack_hitbox_body_entered(body)
 
 func disable_hitbox():
 	# Desliga TODOS os CollisionShapes dentro do AttackHitbox
