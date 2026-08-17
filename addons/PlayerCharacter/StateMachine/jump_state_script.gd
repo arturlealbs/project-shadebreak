@@ -1,4 +1,4 @@
-﻿extends State
+extends State
 
 class_name JumpState
 
@@ -123,4 +123,3 @@ func jump():
 			cR.particles_manager.display_particles(cR.jump_particles, cR)
 		
 		
-

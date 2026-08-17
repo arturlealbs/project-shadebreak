@@ -1,26 +1,30 @@
 [gd_scene format=3 uid="uid://cb3spawner123"]
 
-[ext_resource type="Script" path="res://entities/enemies/spawner.gd" id="1_spwn"]
+[ext_resource type="Script" uid="uid://bs20rgsdf7dfh" path="res://entities/enemies/spawner.gd" id="1_spwn"]
+[ext_resource type="ArrayMesh" uid="uid://dtj05urpfvm0d" path="res://entities/enemies/models/trash1.res" id="2_q2wt8"]
+[ext_resource type="ArrayMesh" uid="uid://tvaktmtiu1np" path="res://entities/enemies/models/trash2.res" id="3_7a5gj"]
+[ext_resource type="ArrayMesh" uid="uid://b543uh4brnbk6" path="res://entities/enemies/models/trash3.res" id="4_xof3x"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_spwn"]
-size = Vector3(2, 4, 2)
+size = Vector3(2, 1.9741211, 2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spwn"]
-albedo_color = Color(0.2, 0, 0, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_spwn"]
-size = Vector3(2, 4, 2)
-
-[node name="Spawner" type="StaticBody3D" groups=["spawner"]]
+[node name="Spawner" type="StaticBody3D" unique_id=1992072132 groups=["spawner"]]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_spwn")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1885071514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98706055, 0)
 shape = SubResource("BoxShape3D_spwn")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-material_override = SubResource("StandardMaterial3D_spwn")
-mesh = SubResource("BoxMesh_spwn")
+[node name="Trash1" type="MeshInstance3D" parent="." unique_id=2480216]
+transform = Transform3D(0.83867055, -0.17573623, -0.5318889, 0, 1.4648846, -0.21511033, 0.54463905, 0.27061006, 0.8190371, 0, 0.57511646, 0)
+mesh = ExtResource("2_q2wt8")
+
+[node name="Trash2" type="MeshInstance3D" parent="." unique_id=504565504]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0.3108511, 0)
+mesh = ExtResource("3_7a5gj")
+
+[node name="Trash3" type="MeshInstance3D" parent="." unique_id=1143085274]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("4_xof3x")

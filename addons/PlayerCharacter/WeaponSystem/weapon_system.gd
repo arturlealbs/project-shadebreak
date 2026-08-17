@@ -33,6 +33,9 @@ signal ammo_changed(ammo_type: int)
 @export var water_gravity : float = 9.8
 @export var water_segments : int = 10
 
+@export_group("Laser Settings")
+@export var laser_thickness : float = 0.1
+
 @onready var orbit_view = $"../CameraPivot"
 @onready var camera = $"../CameraPivot/SpringArm3D/Camera3D"
 @onready var visual_root = %VisualRoot
@@ -42,6 +45,9 @@ var water_particles : GPUParticles3D
 var water_spray_particles : GPUParticles3D
 var water_splash_particles : GPUParticles3D
 var laser_mesh : MeshInstance3D
+
+var shoot_l_blend : float = 0.0
+var shoot_r_blend : float = 0.0
 
 var _player_rids: Array[RID] = []
 
@@ -64,8 +70,8 @@ func _setup_visuals():
 	# Simple laser line visual (cylinder)
 	laser_mesh = MeshInstance3D.new()
 	var cyl = CylinderMesh.new()
-	cyl.top_radius = 0.05
-	cyl.bottom_radius = 0.05
+	cyl.top_radius = laser_thickness
+	cyl.bottom_radius = laser_thickness
 	cyl.height = 1.0
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(1, 0, 0)
@@ -192,19 +198,33 @@ func _input(event):
 			
 
 func _physics_process(delta):
+	var is_shooting_l = false
+	var is_shooting_r = false
+	
 	# Laser logic
 	if Input.is_action_pressed("right_click"):
+		is_shooting_r = true
 		_fire_laser(delta)
 	else:
 		laser_mesh.visible = false
 
 	# Water logic
-	if Input.is_action_pressed("left_click") and current_ammo == AmmoType.WATER:
-		_fire_water(delta)
+	if Input.is_action_pressed("left_click"):
+		is_shooting_l = true
+		if current_ammo == AmmoType.WATER:
+			_fire_water(delta)
 	else:
 		water_particles.emitting = false
 		water_spray_particles.emitting = false
 		water_splash_particles.emitting = false
+
+	# Apply blends
+	shoot_l_blend = lerp(shoot_l_blend, 1.0 if is_shooting_l else 0.0, 15.0 * delta)
+	shoot_r_blend = lerp(shoot_r_blend, 1.0 if is_shooting_r else 0.0, 15.0 * delta)
+	var skin = $"../VisualRoot/GodotPlushSkin"
+	if skin and skin.has_method("set_shoot_r_blend"):
+		skin.set_shoot_r_blend(shoot_r_blend)
+		skin.set_shoot_l_blend(shoot_l_blend)
 
 func _get_aim_target(custom_distance: float = -1.0, min_dist: float = -1.0) -> Vector3:
 	var space_state = get_world_3d().direct_space_state

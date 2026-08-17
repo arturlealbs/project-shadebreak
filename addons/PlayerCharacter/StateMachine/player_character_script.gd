@@ -11,6 +11,7 @@ var last_frame_position : Vector3
 var last_frame_velocity : Vector3
 var was_on_floor : bool = false
 var walk_or_run : String = "WalkState" #keep in memory if play char was walking or running before being in the air
+var is_invincible : bool = false
 
 @export_group("Walk variables")
 @export var walk_speed : float
@@ -244,9 +245,23 @@ func squash_and_strech(value : float, timing : float):
 	sasTween.set_ease(Tween.EASE_OUT)
 	sasTween.tween_property(godot_plush_skin, "squash_and_stretch", value, timing)
 	sasTween.tween_property(godot_plush_skin, "squash_and_stretch", 1.0, timing * 1.8)
+
+func take_damage(knockback_force: float, knockback_dir: Vector3):
+	if is_invincible: return
 	
+	is_invincible = true
+	_lose_life()
 	
+	# apply knockback
+	velocity = knockback_dir * knockback_force
+	velocity.y += knockback_force * 0.5 # vertical bump
 	
+	state_machine.curr_state.transitioned.emit(state_machine.curr_state, "HurtState")
 	
+	# invincibility frames
+	godot_plush_skin.blink = true
+	await get_tree().create_timer(1.0).timeout
+	is_invincible = false
+	godot_plush_skin.blink = false
 	
 	

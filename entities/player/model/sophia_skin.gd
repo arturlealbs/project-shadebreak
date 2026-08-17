@@ -1,5 +1,7 @@
 class_name SophiaSkin extends Node3D
 
+signal footstep(intensity: float)
+
 @onready var animation_tree = %AnimationTree
 @onready var state_machine : AnimationNodeStateMachinePlayback = animation_tree.get("parameters/StateMachine/playback")
 @onready var move_tilt_path : String = "parameters/StateMachine/Move/tilt/add_amount"
@@ -7,35 +9,23 @@ class_name SophiaSkin extends Node3D
 
 var run_tilt = 0.0 : set = _set_run_tilt
 var run_speed = 0.0 : set = _set_run_speed
+var ragdoll : bool = false
+var squash_and_stretch : float = 1.0 : set = _set_sas
 
 @export var blink = true : set = set_blink
-@onready var blink_timer = %BlinkTimer
-@onready var closed_eyes_timer = %ClosedEyesTimer
-@onready var eye_mat = $sophia/rig/Skeleton3D/Sophia.get("surface_material_override/2")
+
+var base_scale : Vector3 = Vector3.ONE
 
 func _ready():
-	blink_timer.connect("timeout", func():
-		eye_mat.set("uv1_offset", Vector3(0.0, 0.5, 0.0))
-		closed_eyes_timer.start(0.2)
-		)
-		
-	closed_eyes_timer.connect("timeout", func():
-		eye_mat.set("uv1_offset", Vector3.ZERO)
-		blink_timer.start(randf_range(1.0, 4.0))
-		)
+	base_scale = scale
 
-func set_blink(state : bool):
-	if blink == state: return
-	blink = state
-	if blink:
-		blink_timer.start(0.2)
-	else:
-		blink_timer.stop()
-		closed_eyes_timer.stop()
+func set_blink(val):
+	blink = val
 
-func _set_run_tilt(value : float):
-	run_tilt = clamp(value, -1.0, 1.0)
-	animation_tree.set(move_tilt_path, run_tilt)
+func _set_run_tilt(val: float):
+	run_tilt = val
+	if animation_tree:
+		animation_tree.set(move_tilt_path, run_tilt)
 
 func _set_run_speed(value: float):
 	animation_tree.set(move_speed_path, value)
@@ -57,3 +47,22 @@ func edge_grab():
 
 func wall_slide():
 	state_machine.travel("WallSlide")
+
+func _set_sas(val: float):
+	squash_and_stretch = val
+	scale = base_scale * Vector3(1.0 / val, val, 1.0 / val)
+
+func set_state(state_name: String):
+	state_name = state_name.to_lower()
+	if state_name == "idle": idle()
+	elif state_name == "walk" or state_name == "run": move()
+	elif state_name == "jump": jump()
+	elif state_name == "inair": fall()
+	elif state_name == "hurt": state_machine.travel("Hurt")
+	elif state_name == "ragdoll": ragdoll = true
+
+func set_shoot_r_blend(val: float):
+	animation_tree.set("parameters/Blend_Shoot_R/blend_amount", val)
+
+func set_shoot_l_blend(val: float):
+	animation_tree.set("parameters/Blend_Shoot_L/blend_amount", val)

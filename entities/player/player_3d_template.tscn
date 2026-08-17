@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bofx5wyp8403k"]
 
 [ext_resource type="Script" uid="uid://b5ecua1qxlsek" path="res://entities/player/player_3d_template.gd" id="1_dpokc"]
-[ext_resource type="PackedScene" uid="uid://prh35jb6tjtd" path="res://entities/player/model/sophia_skin.tscn" id="2_4dj54"]
+[ext_resource type="PackedScene" uid="uid://prh35jb6tjtd" path="res://entities/player/model/Jaiminho.tscn" id="2_4dj54"]
 [ext_resource type="AudioStream" uid="uid://bhoyegbjust84" path="res://entities/player/sounds/robot_land.wav" id="3_kbqxf"]
 [ext_resource type="AudioStream" uid="uid://b4x0f4pgfifoo" path="res://entities/player/sounds/robot_jump.wav" id="4_1v0dq"]
 

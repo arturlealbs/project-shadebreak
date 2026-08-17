@@ -9,9 +9,28 @@ extends StaticBody3D
 var current_health : float
 var spawned_monsters : Array[Node] = []
 var timer : Timer
+var meshes : Array[MeshInstance3D] = []
+var flash_material : StandardMaterial3D
+var flash_timer : Timer
 
 func _ready():
 	current_health = max_health
+	
+	# Guarda a referência das meshes para piscar depois
+	for child in get_children():
+		if child is MeshInstance3D:
+			meshes.append(child)
+			
+	# Cria o material vermelho de hit
+	flash_material = StandardMaterial3D.new()
+	flash_material.albedo_color = Color.RED
+	
+	# Cria o timer para gerenciar o piscar do laser
+	flash_timer = Timer.new()
+	flash_timer.wait_time = 0.1
+	flash_timer.one_shot = true
+	flash_timer.timeout.connect(_end_flash)
+	add_child(flash_timer)
 	
 	timer = Timer.new()
 	timer.wait_time = spawn_interval
@@ -44,25 +63,42 @@ func _clean_monster_list():
 			clean_list.append(m)
 	spawned_monsters = clean_list
 
+var can_flash : bool = true
+
 func take_damage(amount: float):
 	current_health -= amount
 	
-	# Efeito visual temporário para feedback de dano
-	if $MeshInstance3D and $MeshInstance3D.material_override:
-		$MeshInstance3D.material_override.albedo_color = Color.RED
-		get_tree().create_timer(0.1).timeout.connect(func():
-			if is_instance_valid(self) and $MeshInstance3D:
-				$MeshInstance3D.material_override.albedo_color = Color(0.2, 0, 0)
-		)
+	# Só pisca se não estiver no "cooldown" de piscar
+	if can_flash:
+		can_flash = false
+		for mesh in meshes:
+			if is_instance_valid(mesh):
+				mesh.material_override = flash_material
+		flash_timer.start()
 
 	if current_health <= 0:
 		_die()
+
+func _end_flash():
+	# Retira o material vermelho e volta pra textura original
+	for mesh in meshes:
+		if is_instance_valid(mesh):
+			mesh.material_override = null
+			
+	# Pequeno cooldown (ex: 0.1s) antes de permitir que ele fique vermelho de novo.
+	# Isso FORÇA ele a piscar, mesmo que o laser esteja dando dano todo frame!
+	get_tree().create_timer(0.1).timeout.connect(func():
+		can_flash = true
+	)
 
 func _die():
 	_clean_monster_list()
 	for m in spawned_monsters:
 		if is_instance_valid(m):
-			m.queue_free()
+			if m.has_method("die"):
+				m.die()
+			else:
+				m.queue_free()
 			
 	var player = get_tree().get_first_node_in_group("player")
 	if not player:

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bgkmxyw21pc1m"]
 
 [ext_resource type="Script" uid="uid://de2sqbhiahmo6" path="res://addons/PlayerCharacter/StateMachine/player_character_script.gd" id="1_ms4x1"]
-[ext_resource type="PackedScene" uid="uid://dmyrflud401tg" path="res://addons/PlayerCharacter/GodotPlush/godot_plush_skin.tscn" id="2_mtsks"]
+[ext_resource type="PackedScene" uid="uid://prh35jb6tjtd" path="res://entities/player/model/Jaiminho.tscn" id="2_mtsks"]
 [ext_resource type="Script" uid="uid://6nvg1time10d" path="res://addons/PlayerCharacter/OrbitControl/camera_system.gd" id="3_camsys"]
 [ext_resource type="Script" uid="uid://3h8kirrnujiv" path="res://addons/PlayerCharacter/Vfx/particles_manager_script.gd" id="3_v44tt"]
 [ext_resource type="Material" uid="uid://fkuklawrv3wp" path="res://addons/PlayerCharacter/Vfx/dust_mat.tres" id="4_j7qt1"]
@@ -19,6 +19,10 @@
 [ext_resource type="Script" uid="uid://d2tif6xsjkwnw" path="res://addons/PlayerCharacter/StateMachine/ragdoll_state_script.gd" id="17_pdxi8"]
 [ext_resource type="Script" uid="uid://chnbi4s1tf7pa" path="res://addons/PlayerCharacter/Debug/DebugHUDScript.gd" id="17_qmq2g"]
 [ext_resource type="Script" uid="uid://c0mmnkh6gigfe" path="res://addons/PlayerCharacter/game_hud.gd" id="hud_script"]
+[ext_resource type="Script" uid="uid://c56dsg7rjjbbu" path="res://addons/PlayerCharacter/StateMachine/hurt_state_script.gd" id="hurt_script"]
+[ext_resource type="Texture2D" uid="uid://bd8wgr8dmsup1" path="res://scenes/menus/ui_elements/Insolação2.png" id="tex_insola"]
+[ext_resource type="Texture2D" uid="uid://bdcxhf07s1mvt" path="res://scenes/menus/ui_elements/moeda.png" id="tex_moeda"]
+[ext_resource type="Texture2D" uid="uid://d4j43r16uvuf" path="res://scenes/menus/ui_elements/Vida.png" id="tex_vida"]
 [ext_resource type="Script" uid="uid://cxebh1t32mubl" path="res://addons/PlayerCharacter/WeaponSystem/weapon_system.gd" id="weapon_sys_script"]
 
 [sub_resource type="Curve" id="Curve_l1d2p"]
@@ -95,6 +99,13 @@ radius = 0.3
 [sub_resource type="SphereShape3D" id="SphereShape3D_sun"]
 radius = 0.55
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ammo"]
+bg_color = Color(0.25, 0.25, 0.25, 0.85)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
 [node name="Player" type="CharacterBody3D" unique_id=79317926]
 collision_mask = 2
 axis_lock_angular_x = true
@@ -133,6 +144,7 @@ unique_name_in_owner = true
 
 [node name="GodotPlushSkin" parent="VisualRoot" unique_id=1781781630 instance=ExtResource("2_mtsks")]
 unique_name_in_owner = true
+transform = Transform3D(1.335, 0, 0, 0, 1.335, 0, 0, 0, 1.335, 0, 0, 0)
 
 [node name="ParticlesManager" type="Node3D" parent="VisualRoot" unique_id=938600765]
 unique_name_in_owner = true
@@ -208,6 +220,9 @@ metadata/_custom_type_script = "uid://bh3rdvokmrar1"
 [node name="RagdollState" type="Node" parent="StateMachine" unique_id=1830711783]
 script = ExtResource("17_pdxi8")
 metadata/_custom_type_script = "uid://d2tif6xsjkwnw"
+
+[node name="HurtState" type="Node" parent="StateMachine" unique_id=1362503752]
+script = ExtResource("hurt_script")
 
 [node name="Raycasts" type="Node3D" parent="." unique_id=873894233]
 
@@ -341,12 +356,13 @@ label_settings = ExtResource("17_c1i0s")
 [node name="WeaponSystem" type="Node3D" parent="." unique_id=999999999]
 script = ExtResource("weapon_sys_script")
 laser_collision_mask = 2
-spawn_offset_seed = Vector3(0.75, 0.7, 0.7)
-spawn_offset_water = Vector3(0.75, 0.7, 0.7)
-spawn_offset_laser = Vector3(-0.75, 0.7, 0.7)
+spawn_offset_seed = Vector3(0.1, 0.8, 1)
+spawn_offset_water = Vector3(0.1, 0.8, 1)
+spawn_offset_laser = Vector3(-0.1, 0.85, 1)
 spawn_forward_offset_seed = 0.0
 seed_launch_speed = 30.0
 water_range = 40.0
+laser_range = 50.0
 convergence_distance = 21.0
 upward_force_water = 5.0
 
@@ -374,51 +390,96 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
-[node name="LivesLabel" type="Label" parent="GameHUD/MarginContainer" unique_id=123456786]
-unique_name_in_owner = true
+[node name="LivesContainer" type="HBoxContainer" parent="GameHUD/MarginContainer" unique_id=2079154102]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-text = "Vidas: 3"
+theme_override_constants/separation = 16
+
+[node name="LivesIcon" type="TextureRect" parent="GameHUD/MarginContainer/LivesContainer" unique_id=825918299]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+texture = ExtResource("tex_vida")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LivesLabel" type="Label" parent="GameHUD/MarginContainer/LivesContainer" unique_id=836092527]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3"
 label_settings = ExtResource("17_c1i0s")
 
-[node name="InsolationBar" type="ProgressBar" parent="GameHUD/MarginContainer" unique_id=123456785]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 24)
+[node name="InsolationContainer" type="MarginContainer" parent="GameHUD/MarginContainer" unique_id=415889978]
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_constants/margin_top = -10
+
+[node name="InsolationOverlay" type="TextureRect" parent="GameHUD/MarginContainer/InsolationContainer" unique_id=1555971231]
+custom_minimum_size = Vector2(400, 100)
+layout_mode = 2
+texture = ExtResource("tex_insola")
+expand_mode = 1
+
+[node name="InsolationBar" type="ProgressBar" parent="GameHUD/MarginContainer/InsolationContainer/InsolationOverlay" unique_id=524976350]
+unique_name_in_owner = true
+show_behind_parent = true
+custom_minimum_size = Vector2(60, 16)
+layout_mode = 0
+offset_left = 97.0
+offset_top = 49.0
+offset_right = 367.0
+offset_bottom = 72.0
+size_flags_vertical = 4
 show_percentage = false
 
-[node name="AmmoContainer" type="VBoxContainer" parent="GameHUD/MarginContainer" unique_id=123456784]
+[node name="AmmoContainer" type="VBoxContainer" parent="GameHUD/MarginContainer" unique_id=1888649487]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_override_constants/separation = 10
 
-[node name="AmmoIcon" type="ColorRect" parent="GameHUD/MarginContainer/AmmoContainer" unique_id=123456783]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 80)
+[node name="AmmoBg" type="PanelContainer" parent="GameHUD/MarginContainer/AmmoContainer" unique_id=1218834944]
+clip_children = 1
+custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.2, 0.8, 0.2, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_ammo")
 
-[node name="AmmoLabel" type="Label" parent="GameHUD/MarginContainer/AmmoContainer" unique_id=123456782]
+[node name="AmmoIcon" type="TextureRect" parent="GameHUD/MarginContainer/AmmoContainer/AmmoBg" unique_id=523482214]
 unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AmmoLabel" type="Label" parent="GameHUD/MarginContainer/AmmoContainer" unique_id=866924777]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 text = "SEMENTE"
 label_settings = ExtResource("17_c1i0s")
 horizontal_alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="GameHUD/MarginContainer" unique_id=123456781]
-unique_name_in_owner = true
+[node name="ScoreContainer" type="HBoxContainer" parent="GameHUD/MarginContainer" unique_id=2017214749]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-text = "Pontos: 0"
+theme_override_constants/separation = 16
+
+[node name="ScoreIcon" type="TextureRect" parent="GameHUD/MarginContainer/ScoreContainer" unique_id=727239505]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+texture = ExtResource("tex_moeda")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScoreLabel" type="Label" parent="GameHUD/MarginContainer/ScoreContainer" unique_id=2085496132]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
 label_settings = ExtResource("17_c1i0s")
-horizontal_alignment = 1

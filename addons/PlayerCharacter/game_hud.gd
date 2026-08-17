@@ -6,14 +6,27 @@ extends CanvasLayer
 @onready var ammo_label = %AmmoLabel
 @onready var score_label = %ScoreLabel
 
+var seed_tex = preload("res://scenes/menus/ui_elements/disperssador.png")
+var water_tex = preload("res://scenes/menus/ui_elements/regador.png")
+
 func _ready():
-	# Configure default bar colors
-	var sb = StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.4, 0.0) # Orange for insolation
+	# Configure default bar colors using a Gradient
+	var gradient = Gradient.new()
+	# Yellow on the left
+	gradient.set_color(0, Color(1.0, 0.8, 0.0)) 
+	# Red on the right
+	gradient.set_color(1, Color(1.0, 0.1, 0.1)) 
+	
+	var grad_tex = GradientTexture1D.new()
+	grad_tex.gradient = gradient
+	
+	var sb = StyleBoxTexture.new()
+	sb.texture = grad_tex
+	
 	insolation_bar.add_theme_stylebox_override("fill", sb)
 
 func update_lives(count: int):
-	lives_label.text = "Vidas: " + str(count)
+	lives_label.text = str(count)
 
 func update_insolation(value: float, max_value: float):
 	insolation_bar.max_value = max_value
@@ -22,12 +35,12 @@ func update_insolation(value: float, max_value: float):
 func update_ammo(ammo_type: int):
 	# 0 = SEED, 1 = WATER (Baseado no enum AmmoType em weapon_system.gd)
 	if ammo_type == 0:
-		ammo_icon.color = Color(0.2, 0.8, 0.2) # Green for seed
+		ammo_icon.texture = seed_tex
 		ammo_label.text = "SEMENTE"
 	else:
-		ammo_icon.color = Color(0.2, 0.5, 1.0) # Blue for water
+		ammo_icon.texture = water_tex
 		ammo_label.text = "ÁGUA"
 
 func update_score(score: int):
 	if score_label:
-		score_label.text = "Pontos: " + str(score)
+		score_label.text = str(score)

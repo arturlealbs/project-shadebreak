@@ -1,13 +1,18 @@
 extends CharacterBody3D
 
+enum State { IDLE, CHASE, ATTACK, DEATH }
+var current_state = State.IDLE
+
 @export var speed : float = 4.0
+@export var chase_distance : float = 15.0
 @export var attack_range : float = 1.5
-@export var attack_cooldown : float = 2.0
+@export var attack_cooldown : float = 0.5
+var _current_attack_cooldown : float = 0.0
 
 @onready var nav_agent : NavigationAgent3D = $NavigationAgent3D
+@onready var anim_player : AnimationPlayer = $trash_monster/AnimationPlayer
 
 var player : Node3D = null
-var can_attack : bool = true
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready():
@@ -16,10 +21,14 @@ func _ready():
 	if root:
 		_find_player(root)
 	
-	if $MeshInstance3D:
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color.PURPLE
-		$MeshInstance3D.material_override = mat
+	if anim_player:
+		anim_player.play("Idle_001")
+		
+	# Conecta o sinal da Hitbox se você já tiver criado ela
+	if has_node("AttackHitbox"):
+		$AttackHitbox.body_entered.connect(_on_attack_hitbox_body_entered)
+		# Desliga todas as hitboxes (Shape1, Shape2, Shape3) logo ao iniciar
+		disable_hitbox()
 
 func _find_player(node: Node):
 	if node.name == "Player":
@@ -30,23 +39,50 @@ func _find_player(node: Node):
 			_find_player(child)
 
 func _physics_process(delta: float):
+	if _current_attack_cooldown > 0:
+		_current_attack_cooldown -= delta
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
+	# Se estiver morto, só aplica física se estiver caindo.
+	# Assim que tocar no chão, ele para de chamar move_and_slide e congela perfeitamente!
+	if current_state == State.DEATH:
+		if not is_on_floor():
+			move_and_slide()
+		return
+
 	if not player:
+		if current_state != State.IDLE:
+			_set_state(State.IDLE)
 		move_and_slide()
 		return
 
-	# Lógica de ataque
 	var dist = global_position.distance_to(player.global_position)
-	if dist <= attack_range:
-		_attempt_attack()
-		velocity.x = 0
-		velocity.z = 0
-		move_and_slide()
-		return
 
-	# Lógica de perseguição
+	match current_state:
+		State.IDLE:
+			velocity.x = move_toward(velocity.x, 0, speed)
+			velocity.z = move_toward(velocity.z, 0, speed)
+			if dist <= chase_distance:
+				_set_state(State.CHASE)
+
+		State.CHASE:
+			if dist <= attack_range and _current_attack_cooldown <= 0:
+				_set_state(State.ATTACK)
+			elif dist > chase_distance:
+				_set_state(State.IDLE)
+			else:
+				_process_chase()
+
+		State.ATTACK:
+			# Para de andar enquanto ataca
+			velocity.x = move_toward(velocity.x, 0, speed)
+			velocity.z = move_toward(velocity.z, 0, speed)
+
+	move_and_slide()
+
+func _process_chase():
 	nav_agent.target_position = player.global_position
 	
 	if not nav_agent.is_navigation_finished():
@@ -59,32 +95,107 @@ func _physics_process(delta: float):
 		
 		# Vira o monstro para a direção que está andando
 		if Vector2(velocity.x, velocity.z).length() > 0.1:
-			var look_target = global_position + Vector3(dir.x, 0, dir.z)
+			# No Godot, o "Frente" (Forward) padrão de CharacterBody3D é o -Z (Z negativo).
+			# Como o seu modelo 3D e hitboxes foram feitos apontando para o +Z (Z positivo),
+			# nós invertemos o alvo para o qual ele "olha", subtraindo a direção em vez de somar!
+			var look_target = global_position - Vector3(dir.x, 0, dir.z)
 			if global_position.distance_to(look_target) > 0.1:
 				look_at(look_target, Vector3.UP)
 	else:
 		velocity.x = move_toward(velocity.x, 0, speed)
 		velocity.z = move_toward(velocity.z, 0, speed)
 
-	move_and_slide()
+func _set_state(new_state):
+	if current_state == new_state or current_state == State.DEATH:
+		return
+	
+	current_state = new_state
+	
+	match current_state:
+		State.IDLE:
+			if anim_player: anim_player.play("Idle_001", 0.2)
+		State.CHASE:
+			if anim_player: anim_player.play("Walk", 0.2)
+		State.ATTACK:
+			_perform_attack()
+		State.DEATH:
+			if anim_player: anim_player.play("Death", 0.1)
 
-func _attempt_attack():
-	if not can_attack: return
+func _perform_attack():
+	var attacks = ["Attack_001", "Attack_002", "Attack_003"]
+	var chosen_attack = attacks[randi() % attacks.size()]
 	
-	can_attack = false
+	if anim_player:
+		anim_player.play(chosen_attack, 0.2)
 	
-	if player.has_method("_lose_life"):
-		player._lose_life()
-		print("Monstro atacou o jogador!")
-		
-	# Efeito visual de ataque
-	if $MeshInstance3D:
-		$MeshInstance3D.material_override.albedo_color = Color.YELLOW
-		
-	# Timer de recarga
-	await get_tree().create_timer(attack_cooldown).timeout
+	# O dano automático foi removido.
+	# Agora o dano só vai acontecer se a animação chamar enable_hitbox() e a hitbox encostar no Player!
 	
-	if $MeshInstance3D:
-		$MeshInstance3D.material_override.albedo_color = Color.PURPLE
+	if anim_player:
+		await anim_player.animation_finished
+	else:
+		await get_tree().create_timer(1.0).timeout
 		
-	can_attack = true
+	_current_attack_cooldown = attack_cooldown
+		
+	if current_state == State.ATTACK:
+		_set_state(State.IDLE)
+
+func die():
+	if current_state == State.DEATH:
+		return
+		
+	_set_state(State.DEATH)
+	
+	# Garante que a hitbox desative se o monstro morrer no meio do ataque
+	disable_hitbox()
+	
+	# Tiramos ele da camada de inimigos (layer 0) para o jogador não esbarrar.
+	# IMPORTANTE: Não mexemos na collision_mask! Assim ele continua 
+	# enxergando o chão perfeitamente com a máscara original dele.
+	collision_layer = 0
+	
+	if anim_player:
+		await anim_player.animation_finished
+		
+	queue_free()
+
+# ---------------------------------------------------------
+# SISTEMA DE HITBOX (Chamado pelas animações)
+# ---------------------------------------------------------
+
+func enable_hitbox(attack_index: int = 1):
+	# Garante que tudo esteja desligado antes de ligar a certa
+	disable_hitbox()
+	
+	# Procura pelo formato específico (Shape1, Shape2, Shape3)
+	var shape_path = "AttackHitbox/Shape" + str(attack_index)
+	if has_node(shape_path):
+		get_node(shape_path).disabled = false
+	else:
+		print("Aviso: Hitbox ", shape_path, " não encontrada!")
+
+func disable_hitbox():
+	# Desliga TODOS os CollisionShapes dentro do AttackHitbox
+	if has_node("AttackHitbox"):
+		for child in $AttackHitbox.get_children():
+			if child is CollisionShape3D:
+				child.disabled = true
+
+func _on_attack_hitbox_body_entered(body: Node3D):
+	# Quando a hitbox (estando ativada) encostar em algo, verificamos se é o Player
+	if body.name == "Player" or body.is_in_group("player"):
+		if body.has_method("take_damage"):
+			var knockback_dir = (body.global_position - global_position).normalized()
+			knockback_dir.y = 0
+			knockback_dir = knockback_dir.normalized()
+			if knockback_dir == Vector3.ZERO:
+				knockback_dir = Vector3.BACK
+			body.take_damage(15.0, knockback_dir)
+			print("Monstro acertou o jogador com a hitbox!")
+		elif body.has_method("_lose_life"):
+			body._lose_life()
+			
+		# Opcional: Se quiser que o ataque acerte só uma vez por animação, 
+		# você pode chamar disable_hitbox() aqui logo após o acerto.
+		disable_hitbox()

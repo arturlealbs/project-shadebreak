@@ -1,26 +1,45 @@
 [gd_scene format=3 uid="uid://deh7vjfr3qjws"]
 
-[ext_resource type="Script" path="res://entities/enemies/monster.gd" id="1_monst"]
+[ext_resource type="Script" uid="uid://cafu8l7nccilc" path="res://entities/enemies/monster.gd" id="1_monst"]
+[ext_resource type="PackedScene" uid="uid://ye584k7hiprb" path="res://entities/enemies/models/trash_monster.glb" id="2_ewftr"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_monst"]
+radius = 1.0356445
+height = 3.7305298
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_monst"]
-albedo_color = Color(0.5, 0, 0.5, 1)
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ewftr"]
+radius = 0.77001953
+height = 2.460144
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_monst"]
+[sub_resource type="SphereShape3D" id="SphereShape3D_ewftr"]
+radius = 1.6566682
 
-[node name="Monster" type="CharacterBody3D" groups=["monster"]]
+[node name="Monster" type="CharacterBody3D" unique_id=1122094230 groups=["monster"]]
 collision_layer = 4
-collision_mask = 3
+collision_mask = 7
 script = ExtResource("1_monst")
+chase_distance = 20.0
+attack_range = 3.0
+attack_cooldown = 1.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=257886610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7033386, 0)
 shape = SubResource("CapsuleShape3D_monst")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-material_override = SubResource("StandardMaterial3D_monst")
-mesh = SubResource("CapsuleMesh_monst")
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1216836228]
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+[node name="trash_monster" parent="." unique_id=1034775141 instance=ExtResource("2_ewftr")]
+
+[node name="AttackHitbox" type="Area3D" parent="." unique_id=1059673826]
+
+[node name="Shape1" type="CollisionShape3D" parent="AttackHitbox" unique_id=1929448882]
+transform = Transform3D(0.650973, 0.75634134, -0.0646685, 0, -0.085190915, -0.9963648, -0.7591009, 0.64860654, -0.055456977, -0.34508356, 1.04959, 1.8522533)
+shape = SubResource("CapsuleShape3D_ewftr")
+
+[node name="Shape2" type="CollisionShape3D" parent="AttackHitbox" unique_id=1850792570]
+transform = Transform3D(0.89878637, -0.43679327, 0.03734658, -4.850127e-09, -0.08519092, -0.9963648, 0.43838686, 0.895519, -0.07656845, 0.6397736, 1.04959, 1.8522533)
+shape = SubResource("CapsuleShape3D_ewftr")
+
+[node name="Shape3" type="CollisionShape3D" parent="AttackHitbox" unique_id=1797858923]
+transform = Transform3D(0.89878637, -0.43679327, 0.03734658, -4.850127e-09, -0.08519092, -0.9963648, 0.43838686, 0.895519, -0.07656845, -0.015104294, 0.30195928, 1.9422717)
+shape = SubResource("SphereShape3D_ewftr")
