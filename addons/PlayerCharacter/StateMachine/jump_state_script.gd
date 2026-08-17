@@ -1,4 +1,4 @@
-extends State
+﻿extends State
 
 class_name JumpState
 
@@ -68,7 +68,7 @@ func check_if_floor():
 			cR.velocity.z = 0.0
 			
 func move(delta : float):
-	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.global_rotation.y)
+	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.get_arm_global_rotation_y())
 	
 	#depending on the previous grounded state (walk or run)
 	#choose corresponding curve, to apply the correct in air values
@@ -123,3 +123,4 @@ func jump():
 			cR.particles_manager.display_particles(cR.jump_particles, cR)
 		
 		
+

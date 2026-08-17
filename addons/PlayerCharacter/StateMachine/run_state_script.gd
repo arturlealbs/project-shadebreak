@@ -1,4 +1,4 @@
-extends State
+﻿extends State
 
 class_name RunState
 
@@ -68,10 +68,11 @@ func input_management():
 		
 		
 func move(delta : float):
-	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.global_rotation.y)
+	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.get_arm_global_rotation_y())
 	
 	if cR.move_dir and cR.is_on_floor():
 		cR.velocity.x = lerp(cR.velocity.x, cR.move_dir.x * cR.move_speed, cR.move_accel * delta)
 		cR.velocity.z = lerp(cR.velocity.z, cR.move_dir.y * cR.move_speed, cR.move_accel * delta)
 	else:
 		transitioned.emit(self, "IdleState")
+

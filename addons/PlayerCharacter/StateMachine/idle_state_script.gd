@@ -1,4 +1,4 @@
-extends State
+﻿extends State
 
 class_name IdleState
 
@@ -62,7 +62,7 @@ func move(delta : float):
 	#manage the character movement
 	
 	#get the move direction depending on the input
-	cR.move_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-cR.cam_holder.global_rotation.y)
+	cR.move_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(-cR.cam_holder.get_arm_global_rotation_y())
 	
 	if cR.move_dir and cR.is_on_floor():
 		#transition to corresponding state
@@ -71,3 +71,4 @@ func move(delta : float):
 		#apply smooth stop 
 		cR.velocity.x = lerp(cR.velocity.x, 0.0, cR.move_deccel * delta)
 		cR.velocity.z = lerp(cR.velocity.z, 0.0, cR.move_deccel * delta)
+

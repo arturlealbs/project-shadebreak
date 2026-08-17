@@ -1,4 +1,4 @@
-extends State
+﻿extends State
 
 class_name InairState
 
@@ -74,7 +74,7 @@ func check_if_floor():
 			cR.velocity.z = 0.0
 		
 func move(delta : float):
-	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.global_rotation.y)
+	cR.move_dir = Input.get_vector(cR.moveLeftAction, cR.moveRightAction, cR.moveForwardAction, cR.moveBackwardAction).rotated(-cR.cam_holder.get_arm_global_rotation_y())
 		
 	if cR.move_dir and !cR.is_on_floor():
 		var in_air_move_speed_val : float
@@ -95,3 +95,4 @@ func impact_audio_playing():
 	var floor_impact_percent : float = clamp(abs(cR.velocity.y), 0.0, cR.fall_gravity) / cR.fall_gravity
 	cR.impact_audio.volume_db = linear_to_db(remap(floor_impact_percent, 0.0, 1.0, 0.5, 2.0))
 	cR.impact_audio.play()
+

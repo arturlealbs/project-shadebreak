@@ -8,6 +8,7 @@ signal ammo_changed(ammo_type: int)
 @export var seed_projectile_scene : PackedScene = preload("res://entities/projectiles/seed_projectile.tscn")
 @export var water_points_per_second : float = 10.0
 @export var laser_damage : float = 20.0
+@export_flags_3d_physics var laser_collision_mask : int = 3 
 
 @export_group("Spawn Offsets")
 @export var spawn_offset_seed : Vector3 = Vector3(0, 1.5, 0)
@@ -31,8 +32,8 @@ signal ammo_changed(ammo_type: int)
 @export var water_gravity : float = 9.8
 @export var water_segments : int = 10
 
-@onready var orbit_view = $"../OrbitView"
-@onready var camera = orbit_view.get_node("%Camera3D")
+@onready var orbit_view = $"../CameraPivot"
+@onready var camera = $"../CameraPivot/SpringArm3D/Camera3D"
 @onready var visual_root = %VisualRoot
 
 # Visuals
@@ -71,6 +72,7 @@ func _setup_visuals():
 	mat.emission = Color(1, 0, 0)
 	cyl.material = mat
 	laser_mesh.mesh = cyl
+	laser_mesh.top_level = true
 	laser_mesh.visible = false
 	add_child(laser_mesh)
 
@@ -186,6 +188,7 @@ func _input(event):
 	if event.is_action_released("left_click"):
 		if current_ammo == AmmoType.SEED:
 			_fire_seed()
+			
 
 func _physics_process(delta):
 	# Laser logic
@@ -202,11 +205,13 @@ func _physics_process(delta):
 		water_spray_particles.emitting = false
 		water_splash_particles.emitting = false
 
-func _get_aim_target() -> Vector3:
+func _get_aim_target(custom_distance: float = -1.0) -> Vector3:
+	
 	var space_state = get_world_3d().direct_space_state
 	var center = get_viewport().get_visible_rect().size / 2.0
 	var ray_origin = camera.project_ray_origin(center)
-	var ray_end = ray_origin + camera.project_ray_normal(center) * max_aim_distance
+	var ray_dir = camera.project_ray_normal(center)
+	var ray_end = ray_origin + ray_dir * max_aim_distance
 	
 	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
 	query.exclude = _player_rids
@@ -214,7 +219,9 @@ func _get_aim_target() -> Vector3:
 	
 	if result:
 		return result.position
-	return ray_end
+	
+	var default_dist = custom_distance if custom_distance > 0.0 else convergence_distance
+	return ray_origin + ray_dir * default_dist
 
 func _fire_seed():
 	var start_pos = visual_root.to_global(spawn_offset_seed)
@@ -233,26 +240,48 @@ func _fire_seed():
 
 func _fire_laser(delta):
 	var start_pos = visual_root.to_global(spawn_offset_laser)
-	var target = _get_aim_target()
-	var dir = (target - start_pos).normalized()
+	var aim_target = _get_aim_target(laser_range)
+	var dir = (aim_target - start_pos).normalized()
 	
-	target = start_pos + dir * laser_range
-	var distance = laser_range
+	if dir.length_squared() < 0.001:
+		laser_mesh.visible = false
+		return
 	
-	laser_mesh.visible = true
-	laser_mesh.global_position = start_pos + dir * 0.5
-	if dir.length_squared() > 0.001:
-		laser_mesh.look_at(target, Vector3.UP)
-		laser_mesh.rotate_object_local(Vector3.RIGHT, PI/2.0)
-	laser_mesh.scale = Vector3(1, distance, 1)
-
+	var max_reach = start_pos + dir * laser_range
+	var end_pos = max_reach
+	
+	# Raycast de dano para acertar inimigos
 	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(start_pos, target)
+	var query = PhysicsRayQueryParameters3D.create(start_pos, max_reach)
 	query.exclude = _player_rids
+	query.collision_mask = laser_collision_mask
+	
 	var result = space_state.intersect_ray(query)
 	if result and result.collider:
+		end_pos = result.position
 		if result.collider.has_method("take_damage"):
 			result.collider.take_damage(laser_damage * delta)
+	else:
+		end_pos = aim_target if start_pos.distance_to(aim_target) <= laser_range else max_reach
+	
+	# Renderização visual: liga exatamente start_pos (mão) até end_pos (alvo)
+	var dir_vec = end_pos - start_pos
+	var length = dir_vec.length()
+	if length > 0.001:
+		laser_mesh.visible = true
+		var y_axis = dir_vec / length # Eixo Y do cilindro alinhado na direção do disparo
+		
+		# Vetor auxiliar perpendicular
+		var aux = Vector3.UP if abs(y_axis.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+		var x_axis = y_axis.cross(aux).normalized()
+		var z_axis = x_axis.cross(y_axis).normalized()
+		
+		# O CylinderMesh do Godot tem altura no eixo Y, então a base do feixe escala em Y
+		var basis = Basis(x_axis, y_axis * length, z_axis)
+		var center_pos = (start_pos + end_pos) / 2.0
+		laser_mesh.global_transform = Transform3D(basis, center_pos)
+	else:
+		laser_mesh.visible = false
 
 func _fire_water(delta):
 	var start_pos = visual_root.to_global(spawn_offset_water)

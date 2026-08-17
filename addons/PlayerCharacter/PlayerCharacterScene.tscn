@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://de2sqbhiahmo6" path="res://addons/PlayerCharacter/StateMachine/player_character_script.gd" id="1_ms4x1"]
 [ext_resource type="PackedScene" uid="uid://dmyrflud401tg" path="res://addons/PlayerCharacter/GodotPlush/godot_plush_skin.tscn" id="2_mtsks"]
-[ext_resource type="PackedScene" uid="uid://c0b71d2b1hdp6" path="res://addons/PlayerCharacter/OrbitControl/orbit_view.tscn" id="3_hcr6r"]
+[ext_resource type="Script" uid="uid://6nvg1time10d" path="res://addons/PlayerCharacter/OrbitControl/camera_system.gd" id="3_camsys"]
 [ext_resource type="Script" uid="uid://3h8kirrnujiv" path="res://addons/PlayerCharacter/Vfx/particles_manager_script.gd" id="3_v44tt"]
 [ext_resource type="Material" uid="uid://fkuklawrv3wp" path="res://addons/PlayerCharacter/Vfx/dust_mat.tres" id="4_j7qt1"]
 [ext_resource type="AudioStream" uid="uid://b7q12qmsksbc7" path="res://addons/Arts/Sounds/footstep_concrete_000.ogg" id="5_8ixl8"]
@@ -89,6 +89,9 @@ stream_0/stream = ExtResource("8_s241m")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xhngq"]
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_arm"]
+radius = 0.3
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_sun"]
 radius = 0.55
 
@@ -165,10 +168,18 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_xhngq")
 
-[node name="OrbitView" parent="." unique_id=1122725688 instance=ExtResource("3_hcr6r")]
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1122725688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("3_camsys")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=1122725689]
 collision_mask = 2
-mouse_sens = 0.004
+shape = SubResource("SphereShape3D_arm")
+spring_length = 8.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=1122725690]
+unique_name_in_owner = true
+fov = 50.0
 
 [node name="StateMachine" type="Node" parent="." unique_id=505855237 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("9_pxnim")
@@ -329,6 +340,7 @@ label_settings = ExtResource("17_c1i0s")
 
 [node name="WeaponSystem" type="Node3D" parent="." unique_id=999999999]
 script = ExtResource("weapon_sys_script")
+laser_collision_mask = 2
 spawn_offset_seed = Vector3(0.75, 0.7, 0.7)
 spawn_offset_water = Vector3(0.75, 0.7, 0.7)
 spawn_offset_laser = Vector3(-0.75, 0.7, 0.7)

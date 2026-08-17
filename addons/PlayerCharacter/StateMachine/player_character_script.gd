@@ -79,7 +79,7 @@ var directional_light : DirectionalLight3D = null
 @onready var visual_root = %VisualRoot
 @onready var godot_plush_skin = %GodotPlushSkin
 @onready var particles_manager = %ParticlesManager
-@onready var cam_holder = $OrbitView
+@onready var cam_holder = $CameraPivot
 @onready var state_machine = $StateMachine
 @onready var debug_hud = %DebugHUD
 @onready var foot_step_audio = %FootStepAudio
@@ -214,7 +214,7 @@ func modify_model_orientation(delta : float):
 	#if the cam is in angled/aim mode
 	if cam_holder.cam_aimed and follow_cam_pos_when_aimed and !godot_plush_skin.ragdoll:
 		#get cam rotation on the y axis (+ PI to invert half circle, and be sure that the model is correctly oriented)
-		dir_target_angle = (cam_holder.cam.global_rotation.y) + PI
+		dir_target_angle = cam_holder.get_arm_global_rotation_y() + PI
 		#rotate the model on the y axis
 		visual_root.rotation.y = rotate_toward(visual_root.rotation.y, dir_target_angle, model_rot_speed * delta)
 	
