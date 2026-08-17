@@ -31,6 +31,11 @@ func _ready():
 		disable_hitbox()
 
 func _find_player(node: Node):
+	var p = get_tree().get_first_node_in_group("player")
+	if p:
+		player = p
+		return
+	# Fallback por nome
 	if node.name == "Player":
 		player = node
 		return

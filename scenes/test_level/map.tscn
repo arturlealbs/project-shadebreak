@@ -3,7 +3,7 @@
 [ext_resource type="Shader" uid="uid://cdlt3ujrpad32" path="res://scenes/test_level/sky_with_stars.tres" id="1_jdtaa"]
 [ext_resource type="Texture2D" uid="uid://ca3jtautvrj1u" path="res://scenes/test_level/moon.png" id="2_3bc4f"]
 [ext_resource type="PackedScene" uid="uid://bij84ol81kcts" path="res://scenes/test_level/interactable/kill_plane/kill_plane_3d.tscn" id="3_ocm2y"]
-[ext_resource type="PackedScene" uid="uid://d2oei377h0l7t" path="res://scenes/test_level/mapa.glb" id="5_0856i"]
+[ext_resource type="PackedScene" uid="uid://dvegrbc5uithx" path="res://assets/mapa.tscn" id="6_uhtkm"]
 [ext_resource type="Material" uid="uid://da188d7yrcfr8" path="res://scenes/test_level/platforms.tres" id="10_xpwr0"]
 
 [sub_resource type="Curve" id="Curve_k4wis"]
@@ -88,10 +88,10 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 
 [node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1235217728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3844, -9.5, -45.96045)
-visible = false
 material_override = ExtResource("10_xpwr0")
 use_collision = true
+collision_layer = 2
 size = Vector3(58.7688, 19, 51.9209)
 
-[node name="mapa" parent="." unique_id=588919732 instance=ExtResource("5_0856i")]
-transform = Transform3D(0.7071067, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, 0.7071067, -24.933062, -0.43802363, -48.875008)
+[node name="mapa2" parent="." unique_id=1525659416 instance=ExtResource("6_uhtkm")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -24.933062, -0.43802363, -48.875008)

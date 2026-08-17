@@ -113,6 +113,7 @@ func _ready():
 		foot_step_audio.play()
 		)
 		
+	add_to_group("player")
 	# Setup Insolation and HUD
 	current_lives = max_lives
 	game_hud.update_lives(current_lives)
