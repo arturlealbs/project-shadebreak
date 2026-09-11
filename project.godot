@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="project-shadebreak"
-run/main_scene="uid://blqe46xocod5f"
+run/main_scene="uid://cqbnxk3vdybp8"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 

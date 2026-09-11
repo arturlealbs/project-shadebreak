@@ -113,6 +113,7 @@ func _ready():
 		foot_step_audio.play()
 		)
 		
+	add_to_group("player")
 	# Setup Insolation and HUD
 	current_lives = max_lives
 	game_hud.update_lives(current_lives)
@@ -182,7 +183,7 @@ func _lose_life():
 	game_hud.update_lives(current_lives)
 	if current_lives <= 0:
 		print("GAME OVER")
-		get_tree().reload_current_scene()
+		get_tree().call_deferred("reload_current_scene")
 	game_hud.update_insolation(current_insolation, max_insolation)
 
 func add_score(amount: int):

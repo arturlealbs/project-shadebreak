@@ -1,0 +1,268 @@
+[gd_scene format=3 uid="uid://clbyqohgbfqkf"]
+
+[ext_resource type="PackedScene" uid="uid://bmc5bbnubmpml" path="res://entities/bus/Untitled.glb" id="1_cv5da"]
+[ext_resource type="Script" uid="uid://u5f8iw2g6us" path="res://entities/bus/bus.gd" id="2_bus_script"]
+[ext_resource type="FontFile" uid="uid://dewgtcm8moxxi" path="res://addons/Arts/Fonts/Ticketing.ttf" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://bdcxhf07s1mvt" path="res://scenes/menus/ui_elements/moeda.png" id="4_moeda"]
+[ext_resource type="AudioStream" uid="uid://bly24bd3apvev" path="res://addons/Arts/Sounds/jingles_SAX15.ogg" id="5_victory_sound"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cv5da"]
+size = Vector3(7.670166, 3.2930908, 2.6357422)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_interaction"]
+height = 6.0
+radius = 6.5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.08, 0.08, 0.12, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.75, 0.2, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_title"]
+font = ExtResource("3_font")
+font_size = 28
+font_color = Color(1, 0.82, 0.2, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt_missing"]
+font = ExtResource("3_font")
+font_size = 32
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_victory_card"]
+content_margin_left = 48.0
+content_margin_top = 40.0
+content_margin_right = 48.0
+content_margin_bottom = 40.0
+bg_color = Color(0.06, 0.07, 0.1, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.3, 0.85, 0.4, 0.95)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_size = 20
+
+[sub_resource type="LabelSettings" id="LabelSettings_victory_title"]
+font = ExtResource("3_font")
+font_size = 64
+font_color = Color(1, 0.85, 0.2, 1)
+outline_size = 16
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_victory_msg"]
+font = ExtResource("3_font")
+font_size = 32
+font_color = Color(0.9, 0.9, 0.9, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_victory_score"]
+font = ExtResource("3_font")
+font_size = 36
+font_color = Color(0.4, 0.95, 0.5, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 32.0
+content_margin_top = 16.0
+content_margin_right = 32.0
+content_margin_bottom = 16.0
+bg_color = Color(0.18, 0.6, 0.35, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 32.0
+content_margin_top = 16.0
+content_margin_right = 32.0
+content_margin_bottom = 16.0
+bg_color = Color(0.12, 0.48, 0.26, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 32.0
+content_margin_top = 16.0
+content_margin_right = 32.0
+content_margin_bottom = 16.0
+bg_color = Color(0.24, 0.75, 0.42, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+
+[node name="Untitled" unique_id=1112873918 instance=ExtResource("1_cv5da")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+script = ExtResource("2_bus_script")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="9" unique_id=376908911]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=1210086757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1465454, 0)
+shape = SubResource("BoxShape3D_cv5da")
+
+[node name="InteractionArea" type="Area3D" parent="." index="10" unique_id=1849204812]
+collision_layer = 0
+collision_mask = 7
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" index="0" unique_id=1938501923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_interaction")
+
+[node name="BusUI" type="CanvasLayer" parent="." index="11" unique_id=1738291045]
+layer = 10
+
+[node name="HUDOverlay" type="Control" parent="BusUI" index="0" unique_id=1629384756]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PromptPanel" type="PanelContainer" parent="BusUI/HUDOverlay" index="0" unique_id=1549302817]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 40.0
+offset_right = 260.0
+offset_bottom = 130.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="HBox" type="HBoxContainer" parent="BusUI/HUDOverlay/PromptPanel" index="0" unique_id=1492038475]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="BusUI/HUDOverlay/PromptPanel/HBox" index="0" unique_id=1384920194]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_moeda")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="BusUI/HUDOverlay/PromptPanel/HBox" index="1" unique_id=1294857201]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Title" type="Label" parent="BusUI/HUDOverlay/PromptPanel/HBox/VBox" index="0" unique_id=1192837465]
+layout_mode = 2
+text = "ÔNIBUS DE FUGA"
+label_settings = SubResource("LabelSettings_prompt_title")
+
+[node name="PointsMissingLabel" type="Label" parent="BusUI/HUDOverlay/PromptPanel/HBox/VBox" index="1" unique_id=1092837465]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Faltam 100 pontos para concluir!"
+label_settings = SubResource("LabelSettings_prompt_missing")
+
+[node name="VictoryScreen" type="Control" parent="BusUI/HUDOverlay" index="1" unique_id=982736451]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="BusUI/HUDOverlay/VictoryScreen" index="0" unique_id=873645201]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="BusUI/HUDOverlay/VictoryScreen" index="1" unique_id=765432109]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VictoryCard" type="PanelContainer" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer" index="0" unique_id=654321098]
+custom_minimum_size = Vector2(500, 320)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_victory_card")
+
+[node name="VBox" type="VBoxContainer" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard" index="0" unique_id=543210987]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Title" type="Label" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard/VBox" index="0" unique_id=432109876]
+layout_mode = 2
+text = "🎉 VITÓRIA! 🎉"
+label_settings = SubResource("LabelSettings_victory_title")
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard/VBox" index="1" unique_id=321098765]
+layout_mode = 2
+text = "Você destruiu as pilhas de lixo e conseguiu escapar!"
+label_settings = SubResource("LabelSettings_victory_msg")
+horizontal_alignment = 1
+
+[node name="VictoryScoreLabel" type="Label" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard/VBox" index="2" unique_id=210987654]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pontos obtidos: 100 / 100"
+label_settings = SubResource("LabelSettings_victory_score")
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard/VBox" index="3" unique_id=109876543]
+layout_mode = 2
+
+[node name="RestartButton" type="Button" parent="BusUI/HUDOverlay/VictoryScreen/CenterContainer/VictoryCard/VBox" index="4" unique_id=98765432]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "JOGAR DE NOVO"
+
+[node name="VictoryAudio" type="AudioStreamPlayer" parent="." index="12" unique_id=87654321]
+unique_name_in_owner = true
+stream = ExtResource("5_victory_sound")

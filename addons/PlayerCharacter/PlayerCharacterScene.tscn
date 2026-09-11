@@ -107,6 +107,7 @@ corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
 
 [node name="Player" type="CharacterBody3D" unique_id=79317926]
+collision_layer = 1
 collision_mask = 2
 axis_lock_angular_x = true
 axis_lock_angular_y = true
