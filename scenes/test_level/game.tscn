@@ -24,7 +24,7 @@ insolation_increase_rate = 15.0
 
 [node name="Spawner" parent="." unique_id=1992072132 instance=ExtResource("4_yubw2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.217274, -11.371361, -33.5636)
-max_monsters = 4
+max_monsters = 2
 
 [node name="Spawner2" parent="." unique_id=241038296 instance=ExtResource("4_yubw2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.64416, -11.371365, 98.607056)

@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ce5hj7euixdar"]
+
+[ext_resource type="Texture2D" uid="uid://c672mxggaucfe" path="res://scenes/main_level/objects/Novomapa_xfgpebk_8K_Albedo.jpg" id="1_wf4cp"]
+[ext_resource type="Texture2D" uid="uid://7cadbsbd8fm3" path="res://scenes/main_level/objects/Novomapa_xfgpebk_8K_Roughness.png" id="2_7u8ni"]
+[ext_resource type="Texture2D" uid="uid://ddv1yhshwsak6" path="res://scenes/main_level/objects/Novomapa_xfgpebk_8K_Normal.jpg" id="3_0hve7"]
+
+[resource]
+resource_name = "Dry Sand"
+cull_mode = 2
+albedo_texture = ExtResource("1_wf4cp")
+metallic_texture = ExtResource("2_7u8ni")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_7u8ni")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 5.0
+normal_texture = ExtResource("3_0hve7")
+uv1_scale = Vector3(10, 10, 10)

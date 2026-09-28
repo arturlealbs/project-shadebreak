@@ -30,7 +30,7 @@ level_3_threshold = 10.0
 level_4_threshold = 20.0
 
 [node name="seed" parent="." unique_id=1263211802 instance=ExtResource("2_ip7qi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.856)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.856)
 
 [node name="bud" parent="." unique_id=141499369 instance=ExtResource("3_x7j46")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -0.3, 0)

@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://sjodtpp3i8qc"]
+
+[ext_resource type="Texture2D" uid="uid://cc42iv5ymqjyk" path="res://assets/sky_03_2k.png" id="1_48npw"]
+[ext_resource type="PackedScene" uid="uid://ba44s5i3nix3d" path="res://scenes/main_level/novomapa.tscn" id="2_6gy0k"]
+[ext_resource type="PackedScene" uid="uid://cb3spawner123" path="res://entities/enemies/spawner.tscn" id="3_6gy0k"]
+[ext_resource type="PackedScene" uid="uid://bgkmxyw21pc1m" path="res://addons/PlayerCharacter/PlayerCharacterScene.tscn" id="3_812nd"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_viwm5"]
+panorama = ExtResource("1_48npw")
+energy_multiplier = 1.1
+
+[sub_resource type="Sky" id="Sky_0h0bb"]
+sky_material = SubResource("PanoramaSkyMaterial_viwm5")
+
+[sub_resource type="Environment" id="Environment_u3100"]
+background_mode = 2
+sky = SubResource("Sky_0h0bb")
+sky_rotation = Vector3(0, 1.001819, 0)
+ambient_light_source = 3
+ambient_light_color = Color(0.8277099, 0.72278947, 0.4566881, 1)
+ambient_light_sky_contribution = 0.0
+tonemap_mode = 2
+tonemap_exposure = 1.05
+tonemap_white = 0.95
+ssao_enabled = true
+ssao_radius = 2.0
+ssao_intensity = 1.4
+glow_intensity = 4.98
+glow_strength = 0.26
+glow_bloom = 0.08
+glow_blend_mode = 0
+glow_hdr_threshold = 0.26
+glow_hdr_scale = 0.0
+glow_hdr_luminance_cap = 18.75
+glow_map_strength = 1.0
+fog_light_color = Color(0.843137, 0.737255, 0.329412, 1)
+fog_density = 0.0
+fog_aerial_perspective = 1.0
+fog_sky_affect = 0.0
+fog_height_density = 0.1
+volumetric_fog_density = 0.01
+volumetric_fog_albedo = Color(0.843137, 0.737255, 0.329412, 1)
+volumetric_fog_emission = Color(0.843137, 0.737255, 0.329412, 1)
+
+[node name="MainLevel" type="Node3D" unique_id=2085372468]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=902798294]
+environment = SubResource("Environment_u3100")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1609694352]
+transform = Transform3D(-0.327016, 0.941731, -0.0787648, 0.688764, 0.294578, 0.662441, 0.647044, 0.162378, -0.744962, -47.2295, 26.8832, -28.0205)
+light_energy = 0.53
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Player" parent="." unique_id=79317926 instance=ExtResource("3_812nd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.577286, 4.5300026, -66.11773)
+walk_speed = 10.0
+run_speed = 15.0
+nb_jumps_in_air_allowed = 0
+max_lives = 9
+insolation_increase_rate = 5.0
+
+[node name="Spawner" parent="." unique_id=1992072132 instance=ExtResource("3_6gy0k")]
+transform = Transform3D(0.73847586, 0, 1.3056238, 0, 1.5, 0, -1.3056238, 0, 0.73847586, 10.451956, 4.5299983, -18.479034)
+max_monsters = 2
+
+[node name="Spawner2" parent="." unique_id=664397276 instance=ExtResource("3_6gy0k")]
+transform = Transform3D(0.73847586, 0, 1.3056238, 0, 1.5, 0, -1.3056238, 0, 0.73847586, 14.452106, 4.5299945, -77.65764)
+max_monsters = 2
+
+[node name="Novomapa" parent="." unique_id=1942579609 instance=ExtResource("2_6gy0k")]
+transform = Transform3D(4.923173, 0, 8.704159, 0, 10, 0, -8.704159, 0, 4.923173, 0, 0, 0)
