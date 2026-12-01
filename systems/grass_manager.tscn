@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://i33nr83a5bea"]
+
+[ext_resource type="Script" path="res://systems/grass_manager.gd" id="1_grass"]
+
+[node name="GrassManager" type="Node3D" unique_id=741029384]
+script = ExtResource("1_grass")

@@ -56,12 +56,13 @@ directional_shadow_max_distance = 40.0
 [node name="KillPlane" parent="." unique_id=675451101 instance=ExtResource("3_ocm2y")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -55.25, -17.7152, -20)
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1235217728]
+[node name="CSGBox3D2" type="CSGBox3D" parent="." groups=["ground"] unique_id=1235217728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3844, -9.5, -45.96045)
 material_override = ExtResource("10_xpwr0")
 use_collision = true
 collision_layer = 2
 size = Vector3(58.7688, 19, 51.9209)
 
-[node name="mapa2" parent="." unique_id=1525659416 instance=ExtResource("6_uhtkm")]
+[node name="mapa2" parent="." groups=["ground"] unique_id=1525659416 instance=ExtResource("6_uhtkm")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -24.933062, -0.43802363, -48.875008)
+

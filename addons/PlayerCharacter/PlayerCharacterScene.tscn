@@ -107,7 +107,6 @@ corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
 
 [node name="Player" type="CharacterBody3D" unique_id=79317926]
-collision_layer = 1
 collision_mask = 2
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -366,6 +365,7 @@ water_range = 40.0
 laser_range = 50.0
 convergence_distance = 21.0
 upward_force_water = 5.0
+laser_thickness = 0.16
 
 [node name="GameHUD" type="CanvasLayer" parent="." unique_id=123456788]
 script = ExtResource("hud_script")

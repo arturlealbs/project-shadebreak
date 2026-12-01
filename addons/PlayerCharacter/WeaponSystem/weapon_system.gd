@@ -34,7 +34,11 @@ signal ammo_changed(ammo_type: int)
 @export var water_segments : int = 10
 
 @export_group("Laser Settings")
-@export var laser_thickness : float = 0.1
+@export var laser_thickness : float = 0.08
+@export var laser_beam_color : Color = Color(1.0, 0.15, 0.12, 1.0)
+@export var laser_core_color : Color = Color(1.0, 0.95, 0.85, 1.0)
+@export var laser_beam_energy : float = 3.5
+@export var laser_core_energy : float = 7.0
 
 @onready var orbit_view = $"../CameraPivot"
 @onready var camera = $"../CameraPivot/SpringArm3D/Camera3D"
@@ -45,6 +49,8 @@ var water_particles : GPUParticles3D
 var water_spray_particles : GPUParticles3D
 var water_splash_particles : GPUParticles3D
 var laser_mesh : MeshInstance3D
+var laser_impact_particles : GPUParticles3D
+var laser_muzzle_particles : GPUParticles3D
 
 var shoot_l_blend : float = 0.0
 var shoot_r_blend : float = 0.0
@@ -67,22 +73,6 @@ func _update_player_rids():
 			to_check.append(child)
 
 func _setup_visuals():
-	# Simple laser line visual (cylinder)
-	laser_mesh = MeshInstance3D.new()
-	var cyl = CylinderMesh.new()
-	cyl.top_radius = laser_thickness
-	cyl.bottom_radius = laser_thickness
-	cyl.height = 1.0
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 0, 0)
-	mat.emission_enabled = true
-	mat.emission = Color(1, 0, 0)
-	cyl.material = mat
-	laser_mesh.mesh = cyl
-	laser_mesh.top_level = true
-	laser_mesh.visible = false
-	add_child(laser_mesh)
-
 	# Curves compartilhadas para transição suave de tamanho e fade de transparência
 	var scale_curve = Curve.new()
 	scale_curve.add_point(Vector2(0.0, 0.6))
@@ -99,6 +89,9 @@ func _setup_visuals():
 	alpha_curve.add_point(Vector2(1.0, 0.0))
 	var alpha_texture = CurveTexture.new()
 	alpha_texture.curve = alpha_curve
+
+	# Configura feixe e partículas do laser
+	_setup_laser_visuals(scale_texture, alpha_texture)
 
 	# Material translúcido e brilhante de água
 	var water_mat = StandardMaterial3D.new()
@@ -206,7 +199,7 @@ func _physics_process(delta):
 		is_shooting_r = true
 		_fire_laser(delta)
 	else:
-		laser_mesh.visible = false
+		_stop_laser_vfx()
 
 	# Water logic
 	if Input.is_action_pressed("left_click"):
@@ -262,17 +255,100 @@ func _fire_seed():
 	var force_dir = (dir + Vector3.UP * (upward_force_seed / seed_launch_speed)).normalized()
 	seed_inst.linear_velocity = force_dir * seed_launch_speed
 
+func _setup_laser_visuals(scale_texture: CurveTexture, alpha_texture: CurveTexture):
+	# Feixe Laser com Shader Dinâmico de Plasma e Núcleo Quente
+	laser_mesh = MeshInstance3D.new()
+	var cyl = CylinderMesh.new()
+	cyl.top_radius = laser_thickness
+	cyl.bottom_radius = laser_thickness
+	cyl.height = 1.0
+	cyl.radial_segments = 24
+	cyl.rings = 6
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	
+	var laser_shader_mat = ShaderMaterial.new()
+	laser_shader_mat.shader = preload("res://addons/PlayerCharacter/WeaponSystem/laser_beam.gdshader")
+	laser_shader_mat.set_shader_parameter("beam_color", laser_beam_color)
+	laser_shader_mat.set_shader_parameter("core_color", laser_core_color)
+	laser_shader_mat.set_shader_parameter("beam_energy", laser_beam_energy)
+	laser_shader_mat.set_shader_parameter("core_energy", laser_core_energy)
+	cyl.material = laser_shader_mat
+	
+	laser_mesh.mesh = cyl
+	laser_mesh.top_level = true
+	laser_mesh.visible = false
+	add_child(laser_mesh)
+
+	# Partículas de Faíscas no Ponto de Impacto (Hit Sparks)
+	laser_impact_particles = GPUParticles3D.new()
+	laser_impact_particles.top_level = true
+	laser_impact_particles.amount = 35
+	laser_impact_particles.lifetime = 0.22
+	laser_impact_particles.explosiveness = 0.05
+	laser_impact_particles.local_coords = false
+	
+	var spark_pmat = ParticleProcessMaterial.new()
+	spark_pmat.direction = Vector3(0, 1, 0)
+	spark_pmat.spread = 55.0
+	spark_pmat.initial_velocity_min = 4.0
+	spark_pmat.initial_velocity_max = 8.5
+	spark_pmat.gravity = Vector3(0, -9.8, 0)
+	spark_pmat.scale_curve = scale_texture
+	spark_pmat.alpha_curve = alpha_texture
+	laser_impact_particles.process_material = spark_pmat
+	
+	var spark_mat = StandardMaterial3D.new()
+	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_mat.albedo_color = Color(1.0, 0.75, 0.2)
+	var spark_mesh = BoxMesh.new()
+	spark_mesh.size = Vector3(0.04, 0.04, 0.08)
+	spark_mesh.material = spark_mat
+	laser_impact_particles.draw_pass_1 = spark_mesh
+	laser_impact_particles.emitting = false
+	add_child(laser_impact_particles)
+
+	# Efeito de Descarga / Muzzle Flare na Mão
+	laser_muzzle_particles = GPUParticles3D.new()
+	laser_muzzle_particles.top_level = true
+	laser_muzzle_particles.amount = 16
+	laser_muzzle_particles.lifetime = 0.14
+	laser_muzzle_particles.explosiveness = 0.1
+	laser_muzzle_particles.local_coords = false
+	
+	var muzzle_pmat = ParticleProcessMaterial.new()
+	muzzle_pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	muzzle_pmat.emission_sphere_radius = 0.06
+	muzzle_pmat.spread = 180.0
+	muzzle_pmat.initial_velocity_min = 0.5
+	muzzle_pmat.initial_velocity_max = 2.0
+	muzzle_pmat.gravity = Vector3.ZERO
+	muzzle_pmat.scale_curve = scale_texture
+	laser_muzzle_particles.process_material = muzzle_pmat
+	
+	var muzzle_mat = StandardMaterial3D.new()
+	muzzle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	muzzle_mat.albedo_color = Color(1.0, 0.45, 0.2)
+	var muzzle_mesh = SphereMesh.new()
+	muzzle_mesh.radius = 0.04
+	muzzle_mesh.height = 0.08
+	muzzle_mesh.material = muzzle_mat
+	laser_muzzle_particles.draw_pass_1 = muzzle_mesh
+	laser_muzzle_particles.emitting = false
+	add_child(laser_muzzle_particles)
+
 func _fire_laser(delta):
 	var start_pos = visual_root.to_global(spawn_offset_laser)
 	var aim_target = _get_aim_target(laser_range)
 	var dir = (aim_target - start_pos).normalized()
 	
 	if dir.length_squared() < 0.001:
-		laser_mesh.visible = false
+		_stop_laser_vfx()
 		return
 	
 	var max_reach = start_pos + dir * laser_range
 	var end_pos = max_reach
+	var hit_normal = -dir
 	
 	# Raycast de dano para acertar inimigos
 	var space_state = get_world_3d().direct_space_state
@@ -281,8 +357,11 @@ func _fire_laser(delta):
 	query.collision_mask = laser_collision_mask
 	
 	var result = space_state.intersect_ray(query)
+	var has_hit = false
 	if result and result.collider:
 		end_pos = result.position
+		hit_normal = result.normal
+		has_hit = true
 		if result.collider.has_method("take_damage"):
 			result.collider.take_damage(laser_damage * delta)
 	else:
@@ -304,8 +383,33 @@ func _fire_laser(delta):
 		var basis = Basis(x_axis, y_axis * length, z_axis)
 		var center_pos = (start_pos + end_pos) / 2.0
 		laser_mesh.global_transform = Transform3D(basis, center_pos)
+		
+		_update_laser_vfx(start_pos, end_pos, hit_normal, has_hit)
 	else:
+		_stop_laser_vfx()
+
+func _update_laser_vfx(start_pos: Vector3, end_pos: Vector3, hit_normal: Vector3, has_hit: bool):
+	if laser_muzzle_particles:
+		laser_muzzle_particles.global_position = start_pos
+		laser_muzzle_particles.emitting = true
+		
+	if laser_impact_particles:
+		if has_hit:
+			laser_impact_particles.global_position = end_pos
+			var pmat = laser_impact_particles.process_material as ParticleProcessMaterial
+			if pmat:
+				pmat.direction = hit_normal
+			laser_impact_particles.emitting = true
+		else:
+			laser_impact_particles.emitting = false
+
+func _stop_laser_vfx():
+	if laser_mesh:
 		laser_mesh.visible = false
+	if laser_muzzle_particles:
+		laser_muzzle_particles.emitting = false
+	if laser_impact_particles:
+		laser_impact_particles.emitting = false
 
 func _fire_water(delta):
 	var start_pos = visual_root.to_global(spawn_offset_water)
@@ -379,6 +483,8 @@ func _fire_water(delta):
 			if result.collider.has_method("receive_water"):
 				result.collider.receive_water(water_points_per_second * delta)
 			
+			_check_grass_growth(result.collider, result.position, result.normal)
+			
 			# Emite o respingo de impacto na superfície atingida
 			water_splash_particles.global_position = result.position
 			water_splash_particles.emitting = true
@@ -389,3 +495,32 @@ func _fire_water(delta):
 	
 	if not hit_anything:
 		water_splash_particles.emitting = false
+
+
+func _check_grass_growth(collider: Object, hit_pos: Vector3, hit_normal: Vector3) -> void:
+	if not collider:
+		return
+	
+	# Identifica se o objeto atingido é chão (grupo "ground" ou "chao", metadata "is_ground", ou nome de terreno)
+	var is_ground = false
+	if collider.is_in_group("ground") or collider.is_in_group("chao"):
+		is_ground = true
+	elif collider is Node:
+		var node = collider as Node
+		if node.has_meta("is_ground"):
+			is_ground = true
+		elif node.get_parent() and (node.get_parent().is_in_group("ground") or node.get_parent().is_in_group("chao") or node.get_parent().has_meta("is_ground")):
+			is_ground = true
+		elif node.owner and (node.owner.is_in_group("ground") or node.owner.is_in_group("chao") or node.owner.has_meta("is_ground")):
+			is_ground = true
+		else:
+			var n_lower = node.name.to_lower()
+			if "ground" in n_lower or "floor" in n_lower or "chao" in n_lower or "novomapa" in n_lower:
+				is_ground = true
+			elif node.get_parent():
+				var p_lower = node.get_parent().name.to_lower()
+				if "ground" in p_lower or "floor" in p_lower or "chao" in p_lower or "novomapa" in p_lower:
+					is_ground = true
+	
+	if is_ground:
+		GrassManager.grow_at(hit_pos, hit_normal)

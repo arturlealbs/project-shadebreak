@@ -3,19 +3,35 @@ extends CharacterBody3D
 enum State { IDLE, CHASE, ATTACK, DEATH }
 var current_state = State.IDLE
 
+@export_group("Stats & Movement")
 @export var speed : float = 4.0
 @export var chase_distance : float = 15.0
 @export var attack_range : float = 1.5
 @export var attack_cooldown : float = 0.5
+
+@export_group("Death VFX")
+@export var dissolve_duration : float = 1.4
+@export var dissolve_delay : float = 0.2
+@export var dissolve_edge_color : Color = Color(1.0, 0.45, 0.05, 1.0)
+@export var dissolve_edge_emission : float = 6.0
+@export var dissolve_edge_width : float = 0.05
+@export var dissolve_noise_scale : Vector2 = Vector2(3.0, 3.0)
+@export var dissolve_noise_texture : Texture2D = preload("res://entities/enemies/monster_dissolve_noise.tres")
+
+const DISSOLVE_SHADER = preload("res://entities/enemies/monster_dissolve.gdshader")
+
 var _current_attack_cooldown : float = 0.0
+var _dissolve_materials : Array[ShaderMaterial] = []
 
 @onready var nav_agent : NavigationAgent3D = $NavigationAgent3D
 @onready var anim_player : AnimationPlayer = $trash_monster/AnimationPlayer
+@onready var death_particles : GPUParticles3D = get_node_or_null("DeathParticles")
 
 var player : Node3D = null
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready():
+
 	# Tenta encontrar o player na cena
 	var root = get_tree().current_scene
 	if root:
@@ -24,12 +40,11 @@ func _ready():
 	if anim_player:
 		anim_player.play("Idle_001")
 		
-	# Conecta o sinal da Hitbox se você já tiver criado ela
+	# Conecta o sinal da Hitbox se existir
 	if has_node("AttackHitbox"):
 		$AttackHitbox.monitoring = true
 		if not $AttackHitbox.body_entered.is_connected(_on_attack_hitbox_body_entered):
 			$AttackHitbox.body_entered.connect(_on_attack_hitbox_body_entered)
-		# Desliga todas as hitboxes (Shape1, Shape2, Shape3) logo ao iniciar
 		disable_hitbox()
 
 func _find_player(node: Node):
@@ -53,7 +68,7 @@ func _physics_process(delta: float):
 		velocity.y -= gravity * delta
 
 	# Se estiver morto, só aplica física se estiver caindo.
-	# Assim que tocar no chão, ele para de chamar move_and_slide e congela perfeitamente!
+	# Assim que tocar no chão, congela para a animação e dissolve tocarem firmes.
 	if current_state == State.DEATH:
 		if not is_on_floor():
 			move_and_slide()
@@ -100,11 +115,8 @@ func _process_chase():
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 		
-		# Vira o monstro para a direção que está andando
+		# Vira o monstro para a direção que está andando (modelo invertido +Z)
 		if Vector2(velocity.x, velocity.z).length() > 0.1:
-			# No Godot, o "Frente" (Forward) padrão de CharacterBody3D é o -Z (Z negativo).
-			# Como o seu modelo 3D e hitboxes foram feitos apontando para o +Z (Z positivo),
-			# nós invertemos o alvo para o qual ele "olha", subtraindo a direção em vez de somar!
 			var look_target = global_position - Vector3(dir.x, 0, dir.z)
 			if global_position.distance_to(look_target) > 0.1:
 				look_at(look_target, Vector3.UP)
@@ -129,7 +141,6 @@ func _set_state(new_state):
 			if anim_player: anim_player.play("Death", 0.1)
 
 func _perform_attack():
-	print("perfomou ataque")
 	var attacks = ["Attack_001", "Attack_002", "Attack_003"]
 	var chosen_attack = attacks[randi() % attacks.size()]
 	
@@ -142,7 +153,6 @@ func _perform_attack():
 	if anim_player:
 		anim_player.play(chosen_attack, 0.2)
 		var anim_len = anim_player.current_animation_length
-		# Liga a hitbox na janela de impacto do ataque (aprox. no meio da animação)
 		var hit_delay = max(0.1, anim_len * 0.3)
 		var hit_duration = max(0.2, anim_len * 0.35)
 		
@@ -167,63 +177,124 @@ func _perform_attack():
 	if current_state == State.ATTACK:
 		_set_state(State.IDLE)
 
+# ---------------------------------------------------------
+# SISTEMA DE MORTE (Acionado quando o Spawner é destruído)
+# ---------------------------------------------------------
+
 func die():
 	if current_state == State.DEATH:
 		return
 		
 	_set_state(State.DEATH)
 	
-	# Garante que a hitbox desative se o monstro morrer no meio do ataque
+	# Desativa as hitboxes e remove colisão com o jogador
 	disable_hitbox()
-	
-	# Tiramos ele da camada de inimigos (layer 0) para o jogador não esbarrar.
-	# IMPORTANTE: Não mexemos na collision_mask! Assim ele continua 
-	# enxergando o chão perfeitamente com a máscara original dele.
 	collision_layer = 0
 	
-	if anim_player:
-		await anim_player.animation_finished
+	# Zera velocidade horizontal
+	velocity.x = 0
+	velocity.z = 0
+	
+	# Prepara os materiais com o shader de dissolução em todas as superfícies das malhas
+	_setup_dissolve_materials()
+	
+	# Dispara as partículas escuras subindo
+	if death_particles:
+		death_particles.restart()
+		death_particles.emitting = true
+	
+	# Anima a dissolução com Tween após um leve delay para sincronizar com a queda
+	var tween = create_tween()
+	if dissolve_delay > 0:
+		tween.tween_interval(dissolve_delay)
+		
+	tween.tween_method(func(val: float):
+		for mat in _dissolve_materials:
+			if is_instance_valid(mat):
+				mat.set_shader_parameter("dissolve_amount", val)
+	, 0.0, 1.0, dissolve_duration)
+	
+	# Aguarda a dissolução completar
+	await tween.finished
+	
+	# Desliga emissão de novas partículas e dá tempo para as existentes no ar desaparecerem
+	if death_particles and death_particles.lifetime > 0:
+		death_particles.emitting = false
+		await get_tree().create_timer(min(0.8, death_particles.lifetime)).timeout
 		
 	queue_free()
 
+func _setup_dissolve_materials():
+	_dissolve_materials.clear()
+	
+	if not has_node("trash_monster"):
+		return
+		
+	var meshes = _get_all_mesh_instances($trash_monster)
+	for mesh_inst in meshes:
+		if not mesh_inst.mesh:
+			continue
+			
+		for s in range(mesh_inst.mesh.get_surface_count()):
+			var original_mat = mesh_inst.get_active_material(s)
+			var shader_mat = ShaderMaterial.new()
+			shader_mat.shader = DISSOLVE_SHADER
+			
+			# Configurações do ruído e borda brilhante
+			shader_mat.set_shader_parameter("noise_texture", dissolve_noise_texture)
+			shader_mat.set_shader_parameter("noise_scale", dissolve_noise_scale)
+			shader_mat.set_shader_parameter("edge_color", dissolve_edge_color)
+			shader_mat.set_shader_parameter("edge_emission_intensity", dissolve_edge_emission)
+			shader_mat.set_shader_parameter("edge_width", dissolve_edge_width)
+			shader_mat.set_shader_parameter("dissolve_amount", 0.0)
+			
+			# Copia texturas e atributos do material original da GLB
+			if original_mat is BaseMaterial3D:
+				if original_mat.albedo_texture:
+					shader_mat.set_shader_parameter("albedo_texture", original_mat.albedo_texture)
+				shader_mat.set_shader_parameter("albedo_color", original_mat.albedo_color)
+				if original_mat.normal_enabled and original_mat.normal_texture:
+					shader_mat.set_shader_parameter("normal_texture", original_mat.normal_texture)
+					shader_mat.set_shader_parameter("use_normal_texture", true)
+				shader_mat.set_shader_parameter("roughness", original_mat.roughness)
+				shader_mat.set_shader_parameter("metallic", original_mat.metallic)
+			
+			mesh_inst.set_surface_override_material(s, shader_mat)
+			_dissolve_materials.append(shader_mat)
+
+func _get_all_mesh_instances(node: Node) -> Array[MeshInstance3D]:
+	var result : Array[MeshInstance3D] = []
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			result.append(child)
+		result.append_array(_get_all_mesh_instances(child))
+	return result
+
 # ---------------------------------------------------------
-# SISTEMA DE HITBOX (Chamado pelas animações)
+# SISTEMA DE HITBOX (Ataques)
 # ---------------------------------------------------------
 
 func enable_hitbox(attack_index: int = 1):
-	# Garante que tudo esteja desligado antes de ligar a certa
 	disable_hitbox()
-	print("ligou a hitbox")
 	
-	# Procura pelo formato específico (Shape1, Shape2, Shape3)
 	var shape_path = "AttackHitbox/Shape" + str(attack_index)
 	if has_node(shape_path):
 		get_node(shape_path).disabled = false
-		# Aguarda um frame físico para o Godot processar a sobreposição,
-		# depois verifica manualmente se o jogador já está dentro da hitbox.
-		# O sinal body_entered só dispara para corpos que ENTRAM na área —
-		# se o jogador já estava dentro, o sinal nunca dispararia!
 		get_tree().create_timer(0.05).timeout.connect(_check_hitbox_overlap, CONNECT_ONE_SHOT)
-	else:
-		print("Aviso: Hitbox ", shape_path, " não encontrada!")
 
 func _check_hitbox_overlap():
-	print("checou overlap")
-	
 	if not has_node("AttackHitbox"):
 		return
 	for body in $AttackHitbox.get_overlapping_bodies():
 		_on_attack_hitbox_body_entered(body)
 
 func disable_hitbox():
-	# Desliga TODOS os CollisionShapes dentro do AttackHitbox
 	if has_node("AttackHitbox"):
 		for child in $AttackHitbox.get_children():
 			if child is CollisionShape3D:
 				child.disabled = true
 
 func _on_attack_hitbox_body_entered(body: Node3D):
-	# Quando a hitbox (estando ativada) encostar em algo, verificamos se é o Player
 	if body.name == "Player" or body.is_in_group("player"):
 		if body.has_method("take_damage"):
 			var knockback_dir = (body.global_position - global_position).normalized()
@@ -232,10 +303,7 @@ func _on_attack_hitbox_body_entered(body: Node3D):
 			if knockback_dir == Vector3.ZERO:
 				knockback_dir = Vector3.BACK
 			body.take_damage(15.0, knockback_dir)
-			print("Monstro acertou o jogador com a hitbox!")
 		elif body.has_method("_lose_life"):
 			body._lose_life()
 			
-		# Opcional: Se quiser que o ataque acerte só uma vez por animação, 
-		# você pode chamar disable_hitbox() aqui logo após o acerto.
 		disable_hitbox()

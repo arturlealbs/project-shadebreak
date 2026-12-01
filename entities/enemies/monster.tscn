@@ -14,6 +14,38 @@ height = 2.460144
 [sub_resource type="SphereShape3D" id="SphereShape3D_ewftr"]
 radius = 1.6566682
 
+[sub_resource type="Curve" id="Curve_death_scale"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_death_scale"]
+curve = SubResource("Curve_death_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_death"]
+emission_shape = 3
+emission_box_extents = Vector3(0.7, 1, 0.7)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+initial_velocity_min = 1.8
+initial_velocity_max = 3.6
+angular_velocity_min = -120.0
+angular_velocity_max = 120.0
+gravity = Vector3(0, 0.5, 0)
+linear_accel_min = 0.5
+linear_accel_max = 1.5
+scale_min = 0.8
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_death_scale")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_cube"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+metallic = 0.1
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_death"]
+material = SubResource("StandardMaterial3D_dark_cube")
+size = Vector3(0.15, 0.15, 0.15)
+
 [node name="Monster" type="CharacterBody3D" unique_id=1122094230 groups=["monster"]]
 collision_layer = 2
 collision_mask = 2
@@ -21,6 +53,8 @@ script = ExtResource("1_monst")
 chase_distance = 50.0
 attack_range = 3.0
 attack_cooldown = 1.0
+dissolve_edge_width = 0.08
+dissolve_noise_scale = Vector2(2, 2)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=257886610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7033386, 0)
@@ -44,3 +78,13 @@ shape = SubResource("CapsuleShape3D_ewftr")
 [node name="Shape3" type="CollisionShape3D" parent="AttackHitbox" unique_id=1797858923]
 transform = Transform3D(0.89878637, -0.43679327, 0.03734658, -4.850127e-09, -0.08519092, -0.9963648, 0.43838686, 0.895519, -0.07656845, -0.015104294, 0.30195928, 1.9422717)
 shape = SubResource("SphereShape3D_ewftr")
+
+[node name="DeathParticles" type="GPUParticles3D" parent="." unique_id=1483920155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+emitting = false
+amount = 40
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.15
+process_material = SubResource("ParticleProcessMaterial_death")
+draw_pass_1 = SubResource("BoxMesh_death")

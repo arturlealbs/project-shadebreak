@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dsj1ats43ikhi" path="res://entities/trees/models/bud.glb" id="3_x7j46"]
 [ext_resource type="PackedScene" uid="uid://cnip1geiydy71" path="res://entities/trees/models/sappling.glb" id="4_g4xcv"]
 [ext_resource type="PackedScene" uid="uid://dntyoabolxr5s" path="res://entities/trees/models/tree.glb" id="5_l0ska"]
+[ext_resource type="Script" uid="uid://by5pv6segvubl" path="res://systems/squash_and_stretch_3d.gd" id="6_squash"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_ip7qi"]
 
@@ -28,19 +29,23 @@ script = ExtResource("1_script")
 level_2_threshold = 2.0
 level_3_threshold = 10.0
 level_4_threshold = 20.0
+water_squash_intensity = 0.06
+water_squash_duration = 0.16
 
-[node name="seed" parent="." unique_id=1263211802 instance=ExtResource("2_ip7qi")]
+[node name="Pivot" type="Node3D" parent="." unique_id=196674766]
+
+[node name="seed" parent="Pivot" unique_id=1263211802 instance=ExtResource("2_ip7qi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.856)
 
-[node name="bud" parent="." unique_id=141499369 instance=ExtResource("3_x7j46")]
+[node name="bud" parent="Pivot" unique_id=141499369 instance=ExtResource("3_x7j46")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -0.3, 0)
 visible = false
 
-[node name="sappling" parent="." unique_id=1904121404 instance=ExtResource("4_g4xcv")]
+[node name="sappling" parent="Pivot" unique_id=1904121404 instance=ExtResource("4_g4xcv")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.009, -0.5, 2.206)
 visible = false
 
-[node name="tree" parent="." unique_id=2063029707 instance=ExtResource("5_l0ska")]
+[node name="tree" parent="Pivot" unique_id=2063029707 instance=ExtResource("5_l0ska")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, -0.5, 13.82)
 visible = false
 
@@ -65,3 +70,8 @@ shape = SubResource("CylinderShape3D_l0ska")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.763042, 0)
 visible = false
 shape = SubResource("SphereShape3D_1if71")
+
+[node name="SquashAndStretch3D" type="Node" parent="." unique_id=1209969784 node_paths=PackedStringArray("target_nodes")]
+script = ExtResource("6_squash")
+target_nodes = [NodePath("../Pivot")]
+default_intensity = 0.14

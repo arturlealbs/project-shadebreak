@@ -4,9 +4,42 @@
 [ext_resource type="ArrayMesh" uid="uid://dtj05urpfvm0d" path="res://entities/enemies/models/trash1.res" id="2_q2wt8"]
 [ext_resource type="ArrayMesh" uid="uid://tvaktmtiu1np" path="res://entities/enemies/models/trash2.res" id="3_7a5gj"]
 [ext_resource type="ArrayMesh" uid="uid://b543uh4brnbk6" path="res://entities/enemies/models/trash3.res" id="4_xof3x"]
+[ext_resource type="Script" path="res://systems/squash_and_stretch_3d.gd" id="5_squash"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_spwn"]
 size = Vector3(2, 1.9741211, 2)
+
+[sub_resource type="Curve" id="Curve_spawner_death"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_spawner_death"]
+curve = SubResource("Curve_spawner_death")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spawner_death"]
+emission_shape = 3
+emission_box_extents = Vector3(1, 0.8, 1)
+direction = Vector3(0, 1, 0)
+spread = 45.0
+initial_velocity_min = 4.0
+initial_velocity_max = 7.0
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+gravity = Vector3(0, -6, 0)
+linear_accel_min = 0.5
+linear_accel_max = 2.0
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = SubResource("CurveTexture_spawner_death")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trash_cube"]
+albedo_color = Color(0.15, 0.14, 0.14, 1)
+roughness = 0.85
+metallic = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_spawner_death"]
+material = SubResource("StandardMaterial3D_trash_cube")
+size = Vector3(0.18, 0.18, 0.18)
 
 [node name="Spawner" type="StaticBody3D" unique_id=1992072132 groups=["spawner"]]
 collision_layer = 2
@@ -28,3 +61,21 @@ mesh = ExtResource("3_7a5gj")
 [node name="Trash3" type="MeshInstance3D" parent="." unique_id=1143085274]
 transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 0, 0, 0)
 mesh = ExtResource("4_xof3x")
+
+[node name="SquashAndStretch3D" type="Node" parent="." node_paths=PackedStringArray("target_nodes")]
+script = ExtResource("5_squash")
+target_nodes = [NodePath("../Trash1"), NodePath("../Trash2"), NodePath("../Trash3")]
+default_intensity = 0.15
+default_duration = 0.18
+cooldown = 0.22
+can_interrupt = true
+
+[node name="DeathParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+emitting = false
+amount = 50
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_spawner_death")
+draw_pass_1 = SubResource("BoxMesh_spawner_death")
