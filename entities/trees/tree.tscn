@@ -20,8 +20,8 @@ radius = 1.1650391
 height = 6.186096
 radius = 2.041504
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_1if71"]
-radius = 7.9777203
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_x7j46"]
+points = PackedVector3Array(-1.9313571, 1.6863176, 0.46234697, -0.47383395, 1, 0.098186076, 1.8935001, 1.989634, -0.32627308, -0.33016944, 2.7522993, -0.2488856, -1.1417387, 1.6863176, -1.6013443, 0.4363573, 1, -0.26529732, 0.80073804, 1.9893548, 1.6767812, 1.5291193, 1.3221142, 1.0697335, 1.043405, 1.3827217, -1.6619813, -1.020405, 2.0502415, 1.4948702, -1.3239291, 1.2615068, 1.3732574, 0.5264694, 2.414624, -1.1085504, 1.9543569, 1.2615068, -0.02274922, 0.47263128, 2.7098105, 0.43932122, -1.5061195, 2.414724, 0.1588231, 0.19330998, 1, 0.40170994, -1.7487862, 1.4433292, -0.8726838, -0.1703101, 1, -0.4478859, -1.5904168, 2.1280572, -0.87914425, 0.13283342, 1.3221142, 1.737757, 1.5153769, 2.2516446, 0.5567114, -0.33363703, 2.247365, -1.4029858, 0.8759652, 2.5944374, -0.48239943, -0.49666938, 2.5141788, 0.8829503, 1.8935001, 1.3221142, 0.52332276, 0.4363573, 1.8072531, -1.7229571, 1.0971104, 2.1843133, -1.1067988, -0.45032382, 2.6548378, -0.7146521, -0.10983353, 1, 0.46268573, -0.6564047, 1.6863176, 1.737757, -0.7168813, 1.383001, -1.5407073, -1.8096433, 1.383001, -0.2046603)
 
 [node name="Tree" type="StaticBody3D" unique_id=919883258]
 collision_layer = 3
@@ -62,14 +62,14 @@ visible = false
 shape = SubResource("CylinderShape3D_g4xcv")
 
 [node name="CollisionTreeTrunk" type="CollisionShape3D" parent="." unique_id=1401458878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.646881, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3040566, 0)
 visible = false
 shape = SubResource("CylinderShape3D_l0ska")
 
-[node name="CollisionTreeCanopy" type="CollisionShape3D" parent="." unique_id=1618841782]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.763042, 0)
+[node name="CollisionTreeCanopy" type="CollisionShape3D" parent="." unique_id=1710563743]
+transform = Transform3D(5.25, 0, 0, 0, 6.08, 0, 0, 0, 5.25, 0, 0, 0)
 visible = false
-shape = SubResource("SphereShape3D_1if71")
+shape = SubResource("ConvexPolygonShape3D_x7j46")
 
 [node name="SquashAndStretch3D" type="Node" parent="." unique_id=1209969784 node_paths=PackedStringArray("target_nodes")]
 script = ExtResource("6_squash")

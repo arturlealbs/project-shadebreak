@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://83e8n42ctg0f"]
+
+[ext_resource type="Texture2D" uid="uid://duv3s62e8axst" path="res://entities/buildings/casasPaudalho1_clean_ee24ad25-15a3-4430-bde6-b98f178d4a3b.png" id="1_qqc3y"]
+
+[resource]
+resource_name = "ee24ad25-15a3-4430-bde6-b98f178d4a3b"
+transparency = 4
+cull_mode = 2
+albedo_texture = ExtResource("1_qqc3y")
+roughness = 0.5
+texture_repeat = false

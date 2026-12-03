@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bkmxp4226jp05"]
+
+[ext_resource type="Texture2D" uid="uid://crww2ps44pv57" path="res://entities/buildings/casasPaudalho1_clean_brick_wall_09_diff_16k.jpg" id="1_vb6nv"]
+
+[resource]
+resource_name = "brick_wall_09"
+cull_mode = 2
+albedo_texture = ExtResource("1_vb6nv")

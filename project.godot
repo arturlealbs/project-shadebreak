@@ -23,6 +23,10 @@ Events="*uid://bstop1o5l6rrc"
 
 project/assembly_name="project-shadebreak"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")
+
 [input]
 
 ui_left={
@@ -141,5 +145,4 @@ change_ammo={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method="mobile"

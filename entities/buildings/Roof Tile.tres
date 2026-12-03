@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bg0scw6uverwf"]
+
+[ext_resource type="Texture2D" uid="uid://fim4hryjqvsv" path="res://entities/buildings/casasPaudalho1_clean_2K-rooftile_6_basecolor.png" id="1_3u2o7"]
+
+[resource]
+resource_name = "Roof Tile"
+cull_mode = 2
+albedo_texture = ExtResource("1_3u2o7")
+metallic = 1.0

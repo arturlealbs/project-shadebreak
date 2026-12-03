@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://kqd2y4m7m6s1"]
+
+[ext_resource type="Texture2D" uid="uid://caqt0xcs8r7h4" path="res://entities/buildings/casasPaudalho1_clean_terracotta_floor_tiles_diff_8k.jpg" id="1_lt6im"]
+
+[resource]
+resource_name = "terracotta_floor_tiles"
+cull_mode = 2
+albedo_texture = ExtResource("1_lt6im")

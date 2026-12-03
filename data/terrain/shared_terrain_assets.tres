@@ -1,0 +1,100 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://cxvx2g8kgqji1"]
+
+[ext_resource type="Texture2D" uid="uid://dxnoe1ccpsr3x" path="res://assets/materials/cliff_rocks_albedo_height.png" id="1_6gpg0"]
+[ext_resource type="Texture2D" uid="uid://bs4koby1s5c5k" path="res://assets/materials/cliff_rocks_normal_roughness.png" id="2_epmye"]
+[ext_resource type="Texture2D" uid="uid://dj7oqxo36elch" path="res://assets/materials/cliff_rocks_2_albedo_height.png" id="3_51tlv"]
+[ext_resource type="Texture2D" uid="uid://c6l6tk64hsc4" path="res://assets/materials/cliff_rocks_2_normal_roughness.png" id="4_7nwtj"]
+[ext_resource type="Texture2D" uid="uid://b26a733wc2djv" path="res://assets/materials/grass_2_albedo_height.png" id="5_dyqqp"]
+[ext_resource type="Texture2D" uid="uid://f3873ybfj77i" path="res://assets/materials/grass_2_normal_roughness.png" id="6_7e3gm"]
+[ext_resource type="Texture2D" uid="uid://bsklploip4mox" path="res://assets/materials/grass_3_albedo_height.png" id="7_26hkj"]
+[ext_resource type="Texture2D" uid="uid://msscb726qugn" path="res://assets/materials/grass_3_normal_roughness.png" id="8_7y83i"]
+[ext_resource type="Texture2D" uid="uid://dodwm60t2qe5c" path="res://assets/materials/grass_albedo_height.png" id="9_xmivh"]
+[ext_resource type="Texture2D" uid="uid://b3hg056r4sqwe" path="res://assets/materials/grass_normal_roughness.png" id="10_1w62b"]
+[ext_resource type="Texture2D" uid="uid://2aubb1oi3mdc" path="res://assets/materials/ground_1_albedo_height.png" id="11_mwoh8"]
+[ext_resource type="Texture2D" uid="uid://dkx38jwgsj0px" path="res://assets/materials/ground_1_normal_roughness.png" id="12_l3wpf"]
+[ext_resource type="Texture2D" uid="uid://butifx1tjvrt4" path="res://assets/materials/ground_2_albedo_height.png" id="13_2q5r5"]
+[ext_resource type="Texture2D" uid="uid://dsjg3idunj6j" path="res://assets/materials/ground_2_normal_roughness.png" id="14_n6iq3"]
+[ext_resource type="Texture2D" uid="uid://bo8wiafr4o663" path="res://assets/materials/ground_3_albedo_height.png" id="15_pfbot"]
+[ext_resource type="Texture2D" uid="uid://bcedeygohmqnt" path="res://assets/materials/ground_3_normal_roughness.png" id="16_i6err"]
+[ext_resource type="Texture2D" uid="uid://cllk8c1hs3gw4" path="res://assets/materials/ground_4_albedo_height.png" id="17_dac8b"]
+[ext_resource type="Texture2D" uid="uid://ck18iajxepqs1" path="res://assets/materials/ground_4_normal_roughness.png" id="18_y22s7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5e8sl"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_2bk3u"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_5e8sl")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_r7lyg"]
+name = "cliff_rocks_albedo_height"
+albedo_texture = ExtResource("1_6gpg0")
+normal_texture = ExtResource("2_epmye")
+roughness = 0.79
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_30sqm"]
+name = "cliff_rocks_2_albedo_height"
+id = 1
+albedo_texture = ExtResource("3_51tlv")
+normal_texture = ExtResource("4_7nwtj")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_dc6uw"]
+name = "grass_2_albedo_height"
+id = 2
+albedo_texture = ExtResource("5_dyqqp")
+normal_texture = ExtResource("6_7e3gm")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_vc2lk"]
+name = "grass_3_albedo_height"
+id = 3
+albedo_texture = ExtResource("7_26hkj")
+normal_texture = ExtResource("8_7y83i")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_e3ifp"]
+name = "grass_albedo_height"
+id = 4
+albedo_texture = ExtResource("9_xmivh")
+normal_texture = ExtResource("10_1w62b")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_j5aeh"]
+name = "ground_1_albedo_height"
+id = 5
+albedo_texture = ExtResource("11_mwoh8")
+normal_texture = ExtResource("12_l3wpf")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_hluw2"]
+name = "ground_2_albedo_height"
+id = 6
+albedo_texture = ExtResource("13_2q5r5")
+normal_texture = ExtResource("14_n6iq3")
+uv_scale = 0.2
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_cxja5"]
+name = "ground_3_albedo_height"
+id = 7
+albedo_texture = ExtResource("15_pfbot")
+normal_texture = ExtResource("16_i6err")
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_man5h"]
+name = "ground_4_albedo_height"
+id = 8
+albedo_color = Color(1, 0.77254903, 0.6666667, 1)
+albedo_texture = ExtResource("17_dac8b")
+normal_texture = ExtResource("18_y22s7")
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_2bk3u")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_r7lyg"), SubResource("Terrain3DTextureAsset_30sqm"), SubResource("Terrain3DTextureAsset_dc6uw"), SubResource("Terrain3DTextureAsset_vc2lk"), SubResource("Terrain3DTextureAsset_e3ifp"), SubResource("Terrain3DTextureAsset_j5aeh"), SubResource("Terrain3DTextureAsset_hluw2"), SubResource("Terrain3DTextureAsset_cxja5"), SubResource("Terrain3DTextureAsset_man5h")])
